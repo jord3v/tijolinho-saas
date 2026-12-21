@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+- Padronização das telas de autenticação e auditoria mobile
+  (21/12/2026): entrar, criar conta, esqueci/redefinir senha e
+  verificar e-mail agora usam um layout único (`AuthLayout`) — mesma
+  largura de cartão, logo, título, inputs, botões e rodapé; links
+  voltaram a aparecer azuis. No celular: abas de Ajustes sem cortar
+  "Usuários", busca de usuários em largura total, etapa
+  "Configuração" sem truncar, nível do desafio em cartões com check
+  (sem radios), campos do formulário empilhados, ações em largura
+  total, "Marcar como lida" abaixo da notificação e alvos de toque
+  de pelo menos 44px nos botões e inputs.
+
 - URL pública definitiva: https://tijolinho-saas.jord3v.workers.dev
   (subdomínio da conta trocado para `jord3v` em 21/12/2026, com
   HTTPS ativo). Ajustes finos da conferência visual mobile: login

@@ -53,7 +53,7 @@ const noteTints: Record<number, string> = {
       <div class="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3 md:px-6">
         <RouterLink
           to="/"
-          class="inline-flex shrink-0 items-center gap-2 text-lg font-bold text-[var(--text)] no-underline"
+          class="inline-flex min-h-11 shrink-0 items-center gap-2 text-lg font-bold text-[var(--text)] no-underline"
         >
           <BrickWall :size="26" class="text-[var(--brand)]" aria-hidden="true" />
           Tijolinho
@@ -79,7 +79,7 @@ const noteTints: Record<number, string> = {
       <!-- Hero -->
       <section class="border-b border-[var(--border)]" style="background: var(--bg)">
         <div
-          class="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 md:px-6 lg:grid-cols-2 lg:py-16"
+          class="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 md:px-6 lg:grid-cols-2 lg:gap-10 lg:py-16"
         >
           <div class="min-w-0">
             <p
@@ -90,16 +90,16 @@ const noteTints: Record<number, string> = {
               Desafios de economia
             </p>
             <h1
-              class="font-display mt-4 text-4xl leading-tight font-bold break-words text-[var(--text)] sm:text-5xl"
+              class="font-display mt-4 text-[2rem] leading-tight font-bold break-words text-[var(--text)] sm:text-5xl"
             >
               Construa sua reserva, um tijolinho por vez.
             </h1>
-            <p class="mt-4 max-w-lg text-lg leading-relaxed text-[var(--dim)]">
+            <p class="mt-4 max-w-lg text-base leading-relaxed text-[var(--dim)] sm:text-lg">
               Desafios de 52 semanas e caixinhas com as cédulas reais do real para você guardar
               toda semana, sem planilha. O dinheiro fica no seu banco; aqui você organiza os
               depósitos e vê a reserva crescer.
             </p>
-            <div class="mt-7 flex flex-wrap gap-3">
+            <div class="mt-6 flex flex-wrap gap-3 sm:mt-7 [&>*]:flex-1 sm:[&>*]:flex-none">
               <RouterLink to="/cadastro" class="btn-primary-cfp min-h-12 px-6 text-base no-underline">
                 Criar conta grátis
                 <ArrowRight :size="18" class="ml-2" aria-hidden="true" />
@@ -197,7 +197,7 @@ const noteTints: Record<number, string> = {
 
       <!-- Os dois desafios -->
       <section id="como-funciona" class="scroll-mt-6">
-        <div class="mx-auto w-full max-w-6xl px-4 py-14 md:px-6">
+        <div class="mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14">
           <h2 class="font-display text-3xl font-bold">Dois jeitos de guardar</h2>
           <p class="mt-2 max-w-2xl leading-relaxed text-[var(--dim)]">
             Escolha o desafio que combina com o seu momento. Você deposita no seu banco, do seu
@@ -351,7 +351,7 @@ const noteTints: Record<number, string> = {
 
       <!-- Privacidade e honestidade -->
       <section class="border-y border-[var(--border)]" style="background: var(--bg)">
-        <div class="mx-auto w-full max-w-6xl px-4 py-14 md:px-6">
+        <div class="mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14">
           <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
             <div class="min-w-0">
               <span
@@ -407,7 +407,7 @@ const noteTints: Record<number, string> = {
 
       <!-- CTA final -->
       <section>
-        <div class="mx-auto w-full max-w-6xl px-4 py-14 md:px-6">
+        <div class="mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14">
           <div
             class="rounded-2xl border border-[var(--border)] px-6 py-10 text-center"
             style="background: var(--brand-soft)"

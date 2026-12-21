@@ -83,7 +83,7 @@ useAutoRefresh(load)
             <p class="text-xs text-[var(--dim)]">de sequência guardando</p>
           </div>
         </div>
-        <p class="ml-auto max-w-56 text-xs text-[var(--dim)]">
+        <p class="w-full border-t border-[var(--border)] pt-3 text-xs leading-relaxed text-[var(--dim)] sm:ml-auto sm:w-auto sm:max-w-56 sm:border-t-0 sm:pt-0">
           Sacar um depósito recalcula as medalhas: o que foi desfeito volta a ficar cinza.
         </p>
       </section>

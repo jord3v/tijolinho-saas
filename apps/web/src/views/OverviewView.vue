@@ -111,22 +111,22 @@ useAutoRefresh(load)
             :deposits-count="overview.challenges.reduce((sum, c) => sum + c.depositsCount, 0)"
           />
         </div>
-        <div class="mt-4 grid grid-cols-3 gap-2 border-t border-[var(--border)] pt-3">
+        <div class="mt-4 grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-3">
           <div class="min-w-0">
             <p class="text-xs text-[var(--dim)]">Meta total</p>
-            <p class="tnum truncate text-base font-semibold text-[var(--text)]">
+            <p class="tnum text-[13px] font-semibold whitespace-nowrap text-[var(--text)] min-[420px]:text-[15px] sm:text-base">
               {{ formatCents(overview.totalGoalCents) }}
             </p>
           </div>
           <div class="min-w-0">
             <p class="text-xs text-[var(--dim)]">Falta guardar</p>
-            <p class="tnum truncate text-base font-semibold text-[var(--text)]">
+            <p class="tnum text-[13px] font-semibold whitespace-nowrap text-[var(--text)] min-[420px]:text-[15px] sm:text-base">
               {{ formatCents(overview.remainingCents) }}
             </p>
           </div>
           <div class="min-w-0">
             <p class="text-xs text-[var(--dim)]">Progresso</p>
-            <p class="tnum truncate text-base font-semibold" style="color: var(--accent)">
+            <p class="tnum text-[13px] font-semibold whitespace-nowrap min-[420px]:text-[15px] sm:text-base" style="color: var(--accent)">
               {{ overview.progressPercent.toLocaleString('pt-BR') }}%
             </p>
           </div>

@@ -79,7 +79,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
   <div ref="root" class="relative">
     <button
       type="button"
-      class="relative flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-[var(--surface-2)] hover:text-slate-900"
+      class="relative flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-[var(--surface-2)] hover:text-slate-900"
       :aria-label="
         store.unreadNotifications > 0
           ? `Notificações, ${store.unreadNotifications} não lidas`

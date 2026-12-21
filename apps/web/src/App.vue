@@ -99,7 +99,7 @@ async function logout() {
       <div class="mx-auto flex max-w-6xl items-center gap-1.5 px-3 py-3 sm:gap-3 sm:px-4">
         <RouterLink
           to="/visao-geral"
-          class="flex min-w-0 flex-1 items-center gap-2.5 font-bold text-[var(--text)] no-underline lg:flex-none"
+          class="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 font-bold text-[var(--text)] no-underline lg:flex-none"
           aria-label="Tijolinho — Visão geral"
         >
           <span
@@ -114,7 +114,7 @@ async function logout() {
         <div ref="userMenuRoot" class="relative shrink-0">
           <button
             type="button"
-            class="flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            class="flex min-h-11 items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             aria-haspopup="menu"
             :aria-expanded="userMenuOpen"
             :aria-label="`Menu de ${store.user.name || store.user.email}`"
@@ -143,7 +143,7 @@ async function logout() {
             <RouterLink
               to="/ajustes?group=account"
               role="menuitem"
-              class="block border-t border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] no-underline transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
+              class="block border-t border-[var(--border)] px-4 py-3 text-sm font-medium text-[var(--text)] no-underline transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
               @click="userMenuOpen = false"
             >
               Ajustes
@@ -151,7 +151,7 @@ async function logout() {
             <RouterLink
               to="/ajustes?group=notifications"
               role="menuitem"
-              class="block px-4 py-2.5 text-sm font-medium text-[var(--text)] no-underline transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
+              class="block px-4 py-3 text-sm font-medium text-[var(--text)] no-underline transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
               @click="userMenuOpen = false"
             >
               Notificações no celular
@@ -173,7 +173,7 @@ async function logout() {
             v-for="tab in TABS"
             :key="tab.id"
             :to="tab.to"
-            class="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition-colors"
+            class="flex min-h-10 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition-colors"
             :style="
               currentTab === tab.id
                 ? { background: 'var(--accent-soft)', color: 'var(--accent)' }

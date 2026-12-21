@@ -4,13 +4,13 @@
 // no padrão do Jorge: campo vermelho + helper em pt-BR embaixo.
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { BrickWall } from 'lucide-vue-next'
 import { api, ApiError } from '../api'
 import { useAppStore } from '../stores/app'
 import { focusFirstInvalid, validEmail } from '../utils'
 import type { PublicUser } from '@tijolinho/shared/types'
 import Field from '../components/Field.vue'
 import PasswordField from '../components/PasswordField.vue'
+import AuthLayout from '../components/AuthLayout.vue'
 
 const router = useRouter()
 const store = useAppStore()
@@ -113,27 +113,14 @@ async function submit() {
 </script>
 
 <template>
-  <main class="mx-auto flex w-full max-w-md flex-col px-4 py-6 md:py-14">
-    <RouterLink
-      to="/"
-      class="mx-auto inline-flex items-center gap-2 text-xl font-bold text-[var(--text)] no-underline"
-    >
-      <BrickWall :size="28" class="text-[var(--brand)]" aria-hidden="true" />
-      Tijolinho
-    </RouterLink>
-
-    <section
-      class="rise mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl shadow-slate-900/5 sm:mt-6 sm:p-8"
-      aria-label="Criar conta"
-    >
-      <h1 class="font-display text-2xl font-bold">Criar conta</h1>
-      <p class="mt-1 text-sm text-[var(--dim)]">
-        Grátis nesta fase. Monte seu primeiro desafio em menos de um minuto.
-      </p>
-
-      <form class="relative mt-5 sm:mt-6" @submit.prevent="submit" novalidate>
+  <AuthLayout
+    title="Criar conta"
+    subtitle="Grátis nesta fase. Monte seu primeiro desafio em menos de um minuto."
+    aria-label="Criar conta"
+  >
+    <form class="relative" @submit.prevent="submit" novalidate>
         <div class="grid gap-4">
-          <Field label="Nome" span="span-12" :error="errors.name">
+          <Field label="Nome" span="span-12" html-for="register-name" :error="errors.name">
             <input
               id="register-name"
               v-model="form.name"
@@ -146,7 +133,7 @@ async function submit() {
               @input="delete errors.name"
             />
           </Field>
-          <Field label="E-mail" span="span-12" :error="errors.email">
+          <Field label="E-mail" span="span-12" html-for="register-email" :error="errors.email">
             <input
               id="register-email"
               v-model="form.email"
@@ -159,7 +146,7 @@ async function submit() {
               @input="delete errors.email"
             />
           </Field>
-          <Field label="Senha" span="span-12" :error="errors.password">
+          <Field label="Senha" span="span-12" html-for="register-password" :error="errors.password">
             <PasswordField
               id="register-password"
               v-model="form.password"
@@ -188,7 +175,7 @@ async function submit() {
               Use 10 ou mais caracteres, com letras e números.
             </p>
           </Field>
-          <Field label="Confirmar senha" span="span-12" :error="errors.passwordConfirmation">
+          <Field label="Confirmar senha" span="span-12" html-for="register-password-confirmation" :error="errors.passwordConfirmation">
             <PasswordField
               id="register-password-confirmation"
               v-model="form.passwordConfirmation"
@@ -201,11 +188,11 @@ async function submit() {
         </div>
 
         <div class="mt-4 sm:mt-5">
-          <label class="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed">
+          <label class="flex min-h-11 cursor-pointer items-start gap-2.5 py-1 text-sm leading-relaxed">
             <input
               v-model="form.termsAccepted"
               type="checkbox"
-              class="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+              class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
               :aria-invalid="Boolean(errors.termsAccepted)"
               @change="delete errors.termsAccepted"
             />
@@ -262,16 +249,14 @@ async function submit() {
         </a>
       </template>
 
-      <p class="mt-4 text-center text-sm text-[var(--dim)] sm:mt-6">
-        Já tem conta?
-        <RouterLink to="/login" class="font-semibold text-[var(--accent)] no-underline hover:underline">
-          Entrar
-        </RouterLink>
-      </p>
-    </section>
-
-    <p class="mt-4 text-center text-xs text-[var(--dim)] sm:mt-5">
+      <template #footer>
+      Já tem conta?
+      <RouterLink to="/login" class="font-semibold whitespace-nowrap text-[var(--accent)] no-underline hover:underline">
+        Entrar
+      </RouterLink>
+    </template>
+    <template #note>
       O Tijolinho organiza seus depósitos. Seu dinheiro fica no seu banco.
-    </p>
-  </main>
+    </template>
+  </AuthLayout>
 </template>

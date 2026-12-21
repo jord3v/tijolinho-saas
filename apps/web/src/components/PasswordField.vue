@@ -19,7 +19,7 @@ const visible = ref(false)
     <input
       :id="id"
       v-model="model"
-      class="cfp-input pr-11"
+      class="cfp-input pr-12"
       :type="visible ? 'text' : 'password'"
       maxlength="128"
       :autocomplete="autocomplete"
@@ -29,7 +29,7 @@ const visible = ref(false)
     />
     <button
       type="button"
-      class="absolute top-1/2 right-1 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--dim)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+      class="absolute top-1/2 right-0.5 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--dim)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
       :aria-label="visible ? 'Ocultar senha' : 'Mostrar senha'"
       :aria-pressed="visible"
       @click="visible = !visible"

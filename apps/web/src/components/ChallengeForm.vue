@@ -17,6 +17,7 @@ import {
 } from '@tijolinho/shared/challenge'
 import type { ChallengeDetail, ChallengeSummary } from '@tijolinho/shared/types'
 import { NOTE_IMAGES } from '../notes'
+import { Check } from 'lucide-vue-next'
 import Modal from './Modal.vue'
 import Stepper from './Stepper.vue'
 
@@ -229,7 +230,7 @@ async function remove() {
         <button
           type="button"
           :aria-pressed="type === 'weeks52'"
-          class="rounded-lg border px-3 py-2 text-left"
+          class="relative min-h-11 rounded-lg border px-3 py-3 text-left"
           :style="
             type === 'weeks52'
               ? { background: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent)' }
@@ -237,13 +238,21 @@ async function remove() {
           "
           @click="type = 'weeks52'"
         >
-          <span class="block font-medium">52 semanas</span>
+          <span
+            v-if="type === 'weeks52'"
+            class="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full text-white"
+            style="background: var(--accent)"
+            aria-hidden="true"
+          >
+            <Check :size="12" :stroke-width="3" />
+          </span>
+          <span class="block pr-6 font-medium">52 semanas</span>
           <span class="block text-xs">Depósito semanal que cresce toda semana</span>
         </button>
         <button
           type="button"
           :aria-pressed="type === 'boxes'"
-          class="rounded-lg border px-3 py-2 text-left"
+          class="relative min-h-11 rounded-lg border px-3 py-3 text-left"
           :style="
             type === 'boxes'
               ? { background: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent)' }
@@ -251,7 +260,15 @@ async function remove() {
           "
           @click="type = 'boxes'"
         >
-          <span class="block font-medium">Caixinhas</span>
+          <span
+            v-if="type === 'boxes'"
+            class="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full text-white"
+            style="background: var(--accent)"
+            aria-hidden="true"
+          >
+            <Check :size="12" :stroke-width="3" />
+          </span>
+          <span class="block pr-6 font-medium">Caixinhas</span>
           <span class="block text-xs">Depósitos com valores sorteados de notas</span>
         </button>
       </div>
@@ -267,9 +284,9 @@ async function remove() {
     </p>
 
     <template v-if="type === 'weeks52'">
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid gap-4 min-[420px]:grid-cols-2 min-[420px]:gap-3">
         <div>
-          <label class="cfp-label" for="ch-base">Valor da semana 1 (R$)</label>
+          <label class="cfp-label" for="ch-base">Valor da semana 1</label>
           <input
             id="ch-base"
             :value="baseAmount"
@@ -358,25 +375,32 @@ async function remove() {
       </fieldset>
       <fieldset :disabled="locked">
         <legend class="cfp-label">Nível</legend>
-        <div class="space-y-2">
-          <label
+        <div class="space-y-2" role="group" aria-label="Nível">
+          <button
             v-for="d in (Object.keys(DIFFICULTY_LABELS) as Difficulty[])"
             :key="d"
-            class="flex cursor-pointer items-start gap-2 rounded-lg border border-[var(--border)] px-3 py-2"
+            type="button"
+            :aria-pressed="difficulty === d"
+            class="flex min-h-11 w-full items-start gap-2.5 rounded-lg border border-[var(--border)] px-3 py-2.5 text-left"
             :style="
               difficulty === d
                 ? { background: 'var(--accent-soft)', borderColor: 'var(--accent)' }
                 : undefined
             "
+            @click="difficulty = d"
           >
-            <input
-              v-model="difficulty"
-              type="radio"
-              name="ch-difficulty"
-              :value="d"
-              class="mt-1"
-            />
-            <span>
+            <span
+              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2"
+              :style="
+                difficulty === d
+                  ? { background: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' }
+                  : { borderColor: 'var(--dim)', color: 'transparent' }
+              "
+              aria-hidden="true"
+            >
+              <Check :size="12" :stroke-width="3" />
+            </span>
+            <span class="min-w-0">
               <span class="block text-sm font-medium text-[var(--text)]">
                 {{ DIFFICULTY_LABELS[d] }}
               </span>
@@ -384,7 +408,7 @@ async function remove() {
                 {{ DIFFICULTY_DESCRIPTIONS[d] }}
               </span>
             </span>
-          </label>
+          </button>
         </div>
       </fieldset>
     </template>
@@ -413,18 +437,18 @@ async function remove() {
       você a continuar. Guardar não é despesa: o valor continua seu, só fica separado.
     </p>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+    <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <button
         v-if="editing"
         type="button"
-        class="btn-danger-outline"
+        class="btn-danger-outline w-full sm:w-auto"
         :disabled="pending"
         @click="confirmingDelete = true"
       >
         Excluir
       </button>
-      <span v-else />
-      <div class="flex flex-wrap gap-2">
+      <span v-else class="hidden sm:block" />
+      <div class="flex gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
         <button type="button" class="btn-ghost-outline" :disabled="pending" @click="emit('close')">
           Cancelar
         </button>
@@ -444,7 +468,7 @@ async function remove() {
       <Modal v-if="confirmingDelete" title="Confirmar exclusão" @close="confirmingDelete = false">
         <p class="text-sm text-[var(--text)]">Excluir este desafio?</p>
         <p class="mt-2 text-xs text-[var(--dim)]">Esta ação não pode ser desfeita.</p>
-        <div class="mt-5 flex justify-end gap-2">
+        <div class="mt-5 flex gap-2 sm:justify-end [&>*]:flex-1 sm:[&>*]:flex-none">
           <button
             type="button"
             class="btn-ghost-outline"

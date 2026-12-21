@@ -189,7 +189,7 @@ useAutoRefresh(load)
           <div class="mt-3 flex items-center justify-between gap-2">
             <button
               type="button"
-              class="text-sm font-medium text-[var(--accent)]"
+              class="-ml-2 inline-flex min-h-11 items-center px-2 text-sm font-medium text-[var(--accent)]"
               :aria-label="`Editar desafio ${challenge.name}`"
               @click="router.push(`/desafios/${challenge.id}/editar`)"
             >

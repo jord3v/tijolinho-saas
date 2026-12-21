@@ -138,7 +138,7 @@ useAutoRefresh(() => load(true))
       class="mt-4 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]"
     >
       <li v-for="notification in notifications" :key="notification.id">
-        <div class="flex items-start gap-2 px-4 py-3">
+        <div class="px-4 py-3">
           <button
             type="button"
             class="min-w-0 flex-1 text-left"
@@ -167,7 +167,7 @@ useAutoRefresh(() => load(true))
           <button
             v-if="notification.readAt === null"
             type="button"
-            class="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+            class="mt-1 -ml-2 inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
             @click="markRead(notification)"
           >
             Marcar como lida

@@ -25,7 +25,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <div
       class="modal-sheet max-h-[92vh] w-full max-w-lg min-w-0 overflow-x-hidden overflow-y-auto rounded-t-2xl bg-[var(--surface)] p-5 shadow-xl sm:rounded-2xl"
     >
-      <div class="mb-4 flex min-w-0 items-center justify-between gap-3">
+      <div class="mb-4 flex min-w-0 items-center justify-between gap-3 -mr-2">
         <h2
           class="font-display min-w-0 flex-1 truncate text-lg font-semibold text-[var(--text)]"
           :title="title"
@@ -35,7 +35,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <button
           type="button"
           aria-label="Fechar"
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)]"
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)]"
           @click="emit('close')"
         >
           <X :size="18" aria-hidden="true" />

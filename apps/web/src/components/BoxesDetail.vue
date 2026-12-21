@@ -48,7 +48,7 @@ const allDoneHidden = computed(
           type="checkbox"
           aria-label="Ocultar as já depositadas"
           :checked="challenge.hideCompleted"
-          class="h-4 w-4 shrink-0"
+          class="h-5 w-5 shrink-0"
           :style="{ accentColor: 'var(--accent)' }"
           @change="onToggle"
         />

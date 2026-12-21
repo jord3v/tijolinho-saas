@@ -21,6 +21,7 @@ import Field from '../components/Field.vue'
 import Modal from '../components/Modal.vue'
 import PasswordField from '../components/PasswordField.vue'
 import PushSettings from '../components/PushSettings.vue'
+import PageHeader from '../components/PageHeader.vue'
 
 type Group = 'account' | 'notifications' | 'users'
 
@@ -71,12 +72,15 @@ watch(
   { immediate: true }
 )
 
-const tabs = computed<{ id: Group; label: string; icon: typeof ShieldCheck }[]>(() => {
-  const base: { id: Group; label: string; icon: typeof ShieldCheck }[] = [
-    { id: 'account', label: 'Conta e segurança', icon: ShieldCheck },
-    { id: 'notifications', label: 'Notificações', icon: Bell }
+const tabs = computed<
+  { id: Group; label: string; shortLabel: string; icon: typeof ShieldCheck }[]
+>(() => {
+  const base: { id: Group; label: string; shortLabel: string; icon: typeof ShieldCheck }[] = [
+    { id: 'account', label: 'Conta e segurança', shortLabel: 'Conta', icon: ShieldCheck },
+    { id: 'notifications', label: 'Notificações', shortLabel: 'Avisos', icon: Bell }
   ]
-  if (isAdmin.value) base.push({ id: 'users', label: 'Usuários', icon: Users })
+  if (isAdmin.value)
+    base.push({ id: 'users', label: 'Usuários', shortLabel: 'Usuários', icon: Users })
   return base
 })
 
@@ -458,15 +462,14 @@ onMounted(() => {
 
 <template>
   <main class="page">
-    <div class="min-w-0">
-      <h1 class="font-display text-xl font-bold break-words text-[var(--text)]">Ajustes</h1>
-      <p class="mt-0.5 text-sm text-[var(--dim)]">
-        Sua conta, segurança, notificações{{ isAdmin ? ' e os usuários do serviço' : '' }}.
-      </p>
-    </div>
+    <PageHeader
+      title="Ajustes"
+      :subtitle="`Sua conta, segurança, notificações${isAdmin ? ' e os usuários do serviço' : ''}.`"
+    />
 
     <div
-      class="mt-4 flex w-full overflow-x-auto rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-1"
+      class="mt-4 grid w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-1"
+      :style="{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }"
       role="tablist"
       aria-label="Grupos de ajustes"
     >
@@ -476,7 +479,7 @@ onMounted(() => {
         type="button"
         role="tab"
         :aria-selected="group === tab.id"
-        class="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors"
+        class="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 text-[13px] font-semibold transition-colors sm:gap-2 sm:px-3 sm:text-sm"
         :class="
           group === tab.id
             ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
@@ -484,8 +487,9 @@ onMounted(() => {
         "
         @click="setGroup(tab.id)"
       >
-        <component :is="tab.icon" :size="17" aria-hidden="true" />
-        {{ tab.label }}
+        <component :is="tab.icon" :size="17" class="hidden shrink-0 min-[420px]:block" aria-hidden="true" />
+        <span class="truncate sm:hidden">{{ tab.shortLabel }}</span>
+        <span class="hidden truncate sm:inline">{{ tab.label }}</span>
       </button>
     </div>
 
@@ -738,8 +742,8 @@ onMounted(() => {
         </div>
 
         <div class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="search-input min-w-0 flex-1">
+          <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div class="search-input min-w-0 sm:flex-1">
               <Search :size="17" aria-hidden="true" />
               <input
                 v-model="userSearch"
@@ -751,7 +755,7 @@ onMounted(() => {
                 @input="onUserSearch"
               />
             </div>
-            <div class="flex overflow-hidden rounded-lg border border-[var(--border)]" role="group" aria-label="Filtrar por status">
+            <div class="grid grid-cols-3 overflow-hidden rounded-lg border border-[var(--border)] sm:flex" role="group" aria-label="Filtrar por status">
               <button
                 v-for="option in [
                   { id: 'all', label: 'Todos' },
@@ -760,7 +764,7 @@ onMounted(() => {
                 ] as const"
                 :key="option.id"
                 type="button"
-                class="min-h-10 px-3 text-sm font-semibold transition-colors"
+                class="min-h-11 min-w-0 px-1 text-xs font-semibold transition-colors sm:px-3 sm:text-sm"
                 :class="
                   userStatus === option.id
                     ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
@@ -811,7 +815,7 @@ onMounted(() => {
                 v-if="adminUser.id !== store.user?.id"
                 type="button"
                 :class="adminUser.status === 'disabled' ? 'btn-ghost-outline' : 'btn-danger-outline'"
-                class="shrink-0"
+                class="w-full shrink-0 sm:w-auto"
                 @click="statusTarget = adminUser"
               >
                 {{ adminUser.status === 'disabled' ? 'Reativar' : 'Desativar' }}

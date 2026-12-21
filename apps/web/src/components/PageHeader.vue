@@ -10,7 +10,7 @@ defineProps<{ title: string; subtitle?: string }>()
       <h1 class="font-display text-xl font-bold break-words text-[var(--text)]">{{ title }}</h1>
       <p v-if="subtitle" class="mt-0.5 text-sm text-[var(--dim)]">{{ subtitle }}</p>
     </div>
-    <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2">
+    <div v-if="$slots.actions" class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 [&>*]:flex-1 sm:[&>*]:flex-none">
       <slot name="actions" />
     </div>
   </div>

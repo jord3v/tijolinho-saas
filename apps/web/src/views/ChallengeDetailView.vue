@@ -238,7 +238,7 @@ async function confirmUndo() {
     <div v-else-if="challenge" class="space-y-4">
       <RouterLink
         to="/desafios"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)]"
+        class="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium text-[var(--accent)]"
       >
         <ArrowLeft :size="16" aria-hidden="true" />
         Todos os desafios
@@ -247,9 +247,9 @@ async function confirmUndo() {
       <section class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0">
-            <h3 class="font-display text-lg font-bold break-words text-[var(--text)]">
+            <h1 class="font-display text-lg font-bold break-words text-[var(--text)]">
               {{ challenge.name }}
-            </h3>
+            </h1>
             <p class="mt-0.5 text-xs break-words text-[var(--dim)]">{{ challengeMeta }}</p>
           </div>
           <div class="flex shrink-0 items-center gap-2">
@@ -479,7 +479,7 @@ async function confirmUndo() {
             </li>
           </ul>
         </div>
-        <div class="mt-5 flex justify-end gap-2">
+        <div class="mt-5 flex gap-2 sm:justify-end [&>*]:flex-1 sm:[&>*]:flex-none">
           <button type="button" class="btn-ghost-outline" @click="undoTargets = null">
             Cancelar
           </button>

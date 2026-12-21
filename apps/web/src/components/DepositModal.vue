@@ -129,7 +129,7 @@ async function submit() {
         />
         <p v-if="error" class="field-error">{{ error }}</p>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
+      <div class="flex gap-2 pt-1 sm:justify-end [&>*]:flex-1 sm:[&>*]:flex-none">
         <button type="button" class="btn-ghost-outline" :disabled="pending" @click="emit('close')">
           Cancelar
         </button>

@@ -3,9 +3,10 @@
 // montar a tela e mostra verificando / sucesso / erro.
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { BadgeCheck, BrickWall, LoaderCircle, MailX } from 'lucide-vue-next'
+import { BadgeCheck, LoaderCircle, MailX } from 'lucide-vue-next'
 import { api } from '../api'
 import { useAppStore } from '../stores/app'
+import AuthLayout from '../components/AuthLayout.vue'
 
 const route = useRoute()
 const store = useAppStore()
@@ -44,80 +45,78 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="mx-auto flex w-full max-w-md flex-col px-4 py-10 md:py-16">
-    <div
-      class="rise rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-xl shadow-slate-900/5 sm:p-8"
-    >
-      <span class="inline-flex items-center gap-2 text-lg font-bold text-[var(--text)]">
-        <BrickWall :size="24" class="text-[var(--brand)]" aria-hidden="true" />
-        Tijolinho
+  <AuthLayout
+    :title="
+      state === 'checking'
+        ? 'Verificando seu e-mail…'
+        : state === 'success'
+          ? 'E-mail verificado'
+          : 'Não deu para verificar'
+    "
+    :subtitle="
+      state === 'checking'
+        ? 'Só um instante.'
+        : state === 'success'
+          ? 'Pronto: o e-mail da sua conta está confirmado.'
+          : errorMessage
+    "
+    aria-label="Verificação de e-mail"
+  >
+    <div class="flex justify-center" aria-hidden="true">
+      <LoaderCircle
+        v-if="state === 'checking'"
+        :size="40"
+        class="animate-spin text-[var(--accent)]"
+      />
+      <span
+        v-else-if="state === 'success'"
+        class="flex h-16 w-16 items-center justify-center rounded-full"
+        style="background: var(--accent-soft); color: var(--accent)"
+      >
+        <BadgeCheck :size="34" :stroke-width="1.8" />
       </span>
-
-      <template v-if="state === 'checking'">
-        <LoaderCircle
-          :size="40"
-          class="mx-auto mt-8 animate-spin text-[var(--accent)]"
-          aria-hidden="true"
-        />
-        <h1 class="font-display mt-4 text-xl font-bold text-[var(--text)]">
-          Verificando seu e-mail…
-        </h1>
-        <p class="mt-1 text-sm text-[var(--dim)]">Só um instante.</p>
-      </template>
-
-      <template v-else-if="state === 'success'">
-        <span
-          class="mx-auto mt-8 flex h-16 w-16 items-center justify-center rounded-full"
-          style="background: var(--accent-soft); color: var(--accent)"
-          aria-hidden="true"
-        >
-          <BadgeCheck :size="34" :stroke-width="1.8" />
-        </span>
-        <h1 class="font-display mt-4 text-xl font-bold text-[var(--text)]">E-mail verificado</h1>
-        <p class="mt-1 text-sm text-[var(--dim)]">
-          Pronto: o e-mail da sua conta está confirmado.
-        </p>
-        <div class="mt-6 grid gap-2">
-          <RouterLink
-            v-if="store.user"
-            to="/visao-geral"
-            class="btn-primary-cfp min-h-12 w-full text-base"
-          >
-            Ir para a visão geral
-          </RouterLink>
-          <RouterLink v-else to="/login" class="btn-primary-cfp min-h-12 w-full text-base">
-            Entrar
-          </RouterLink>
-          <RouterLink
-            :to="store.user ? '/login' : '/visao-geral'"
-            class="btn-ghost-outline min-h-11 w-full"
-          >
-            {{ store.user ? 'Entrar' : 'Ir para a visão geral' }}
-          </RouterLink>
-        </div>
-      </template>
-
-      <template v-else>
-        <span
-          class="mx-auto mt-8 flex h-16 w-16 items-center justify-center rounded-full"
-          style="background: var(--brand-soft); color: var(--brand)"
-          aria-hidden="true"
-        >
-          <MailX :size="34" :stroke-width="1.8" />
-        </span>
-        <h1 class="font-display mt-4 text-xl font-bold text-[var(--text)]">
-          Não deu para verificar
-        </h1>
-        <p class="mt-1 text-sm leading-relaxed text-[var(--dim)]">{{ errorMessage }}</p>
-        <div class="mt-6 grid gap-2">
-          <RouterLink to="/login" class="btn-primary-cfp min-h-12 w-full text-base">
-            Entrar
-          </RouterLink>
-          <RouterLink to="/ajustes?group=account" class="btn-ghost-outline min-h-11 w-full">
-            Reenviar em Ajustes
-          </RouterLink>
-        </div>
-      </template>
+      <span
+        v-else
+        class="flex h-16 w-16 items-center justify-center rounded-full"
+        style="background: var(--brand-soft); color: var(--brand)"
+      >
+        <MailX :size="34" :stroke-width="1.8" />
+      </span>
     </div>
-  </main>
+
+    <div v-if="state === 'success'" class="mt-6 grid gap-2">
+      <RouterLink
+        v-if="store.user"
+        to="/visao-geral"
+        class="btn-primary-cfp min-h-12 w-full text-base"
+      >
+        Ir para a visão geral
+      </RouterLink>
+      <RouterLink v-else to="/login" class="btn-primary-cfp min-h-12 w-full text-base">
+        Entrar
+      </RouterLink>
+      <RouterLink
+        :to="store.user ? '/login' : '/cadastro'"
+        class="btn-ghost-outline min-h-12 w-full text-base no-underline"
+      >
+        {{ store.user ? 'Entrar' : 'Criar conta grátis' }}
+      </RouterLink>
+    </div>
+
+    <div v-else-if="state === 'error'" class="mt-6 grid gap-2">
+      <RouterLink to="/login" class="btn-primary-cfp min-h-12 w-full text-base">
+        Entrar
+      </RouterLink>
+      <RouterLink
+        to="/ajustes?group=account"
+        class="btn-ghost-outline min-h-12 w-full text-base no-underline"
+      >
+        Reenviar em Ajustes
+      </RouterLink>
+    </div>
+
+    <template #note>
+      O Tijolinho organiza seus depósitos. Seu dinheiro fica no seu banco.
+    </template>
+  </AuthLayout>
 </template>
