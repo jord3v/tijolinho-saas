@@ -7,85 +7,90 @@ import { useAppStore } from './stores/app'
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'landing', component: () => import('./views/LandingView.vue') },
+    { path: '/', name: 'landing', meta: { title: 'Tijolinho — construa sua reserva um depósito por vez' }, component: () => import('./views/LandingView.vue') },
     { path: '/sobre', redirect: '/' },
     { path: '/setup', redirect: '/cadastro' },
-    { path: '/cadastro', name: 'register', component: () => import('./views/RegisterView.vue') },
-    { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
+    { path: '/cadastro', name: 'register', meta: { title: 'Criar conta — Tijolinho' }, component: () => import('./views/RegisterView.vue') },
+    { path: '/login', name: 'login', meta: { title: 'Entrar — Tijolinho' }, component: () => import('./views/LoginView.vue') },
     {
       path: '/esqueci-senha',
       name: 'forgot-password',
+      meta: { title: 'Recuperar senha — Tijolinho' },
       component: () => import('./views/ForgotPasswordView.vue')
     },
     {
       path: '/redefinir-senha',
       name: 'reset-password',
+      meta: { title: 'Redefinir senha — Tijolinho' },
       component: () => import('./views/ResetPasswordView.vue')
     },
     {
       path: '/verificar-email',
       name: 'verify-email',
+      meta: { title: 'Verificar e-mail — Tijolinho' },
       component: () => import('./views/VerifyEmailView.vue')
     },
     {
       path: '/termos',
       name: 'terms',
+      meta: { title: 'Termos de Uso — Tijolinho' },
       component: () => import('./views/LegalView.vue'),
       props: { kind: 'terms' }
     },
     {
       path: '/privacidade',
       name: 'privacy',
+      meta: { title: 'Política de Privacidade — Tijolinho' },
       component: () => import('./views/LegalView.vue'),
       props: { kind: 'privacy' }
     },
     {
       path: '/visao-geral',
       name: 'home',
+      meta: { title: 'Visão geral — Tijolinho', requiresAuth: true },
       component: () => import('./views/OverviewView.vue'),
-      meta: { requiresAuth: true }
     },
     {
       path: '/desafios',
       name: 'challenges',
+      meta: { title: 'Desafios — Tijolinho', requiresAuth: true },
       component: () => import('./views/ChallengesView.vue'),
-      meta: { requiresAuth: true }
     },
     {
       path: '/desafios/novo',
       name: 'challenge-new',
+      meta: { title: 'Novo desafio — Tijolinho', requiresAuth: true },
       component: () => import('./views/ChallengeFormView.vue'),
-      meta: { requiresAuth: true }
     },
     {
       path: '/desafios/:id',
       name: 'challenge-detail',
+      meta: { title: 'Desafio — Tijolinho', requiresAuth: true },
       component: () => import('./views/ChallengeDetailView.vue'),
-      meta: { requiresAuth: true }
     },
     {
       path: '/desafios/:id/editar',
       name: 'challenge-edit',
+      meta: { title: 'Editar desafio — Tijolinho', requiresAuth: true },
       component: () => import('./views/ChallengeFormView.vue'),
-      meta: { requiresAuth: true }
     },
     {
       path: '/notificacoes',
       name: 'notifications',
+      meta: { title: 'Notificações — Tijolinho', requiresAuth: true },
       component: () => import('./views/NotificationsView.vue'),
-      meta: { requiresAuth: true }
     },
     {
       path: '/medalhas',
       name: 'medals',
+      meta: { title: 'Medalhas — Tijolinho', requiresAuth: true },
       component: () => import('./views/MedalsView.vue'),
-      meta: { requiresAuth: true }
     },
     {
       path: '/ajustes',
       name: 'settings',
+      meta: { title: 'Ajustes — Tijolinho', requiresAuth: true },
       component: () => import('./views/SettingsView.vue'),
-      meta: { requiresAuth: true }
     },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
@@ -118,4 +123,10 @@ router.beforeEach(async (to) => {
     return { name: 'home' }
   }
   return true
+})
+
+// Título da aba por rota (landing mantém o título completo).
+router.afterEach((to) => {
+  const title = to.meta.title
+  if (typeof title === 'string' && title) document.title = title
 })

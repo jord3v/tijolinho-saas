@@ -68,7 +68,7 @@ async function submit() {
       class="rise grid overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl shadow-slate-900/5 lg:grid-cols-2"
     >
       <section
-        class="border-b border-[var(--border)] p-6 sm:p-10 lg:border-r lg:border-b-0"
+        class="order-2 p-6 sm:p-10 lg:order-1 lg:border-r lg:border-[var(--border)]"
         style="background: var(--bg)"
         aria-label="Sobre o Tijolinho"
       >
@@ -102,7 +102,10 @@ async function submit() {
         </ul>
       </section>
 
-      <section class="p-6 sm:p-10" aria-label="Entrar">
+      <section
+        class="order-1 border-b border-[var(--border)] p-6 sm:p-10 lg:order-2 lg:border-b-0"
+        aria-label="Entrar"
+      >
         <h2 class="font-display text-2xl font-bold">Entrar</h2>
         <p class="mt-1 text-sm text-[var(--dim)]">Acesse sua conta para ver seus desafios.</p>
         <form class="mt-6" @submit.prevent="submit" novalidate>

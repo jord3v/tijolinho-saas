@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- URL pública definitiva: https://tijolinho-saas.jord3v.workers.dev
+  (subdomínio da conta trocado para `jord3v` em 21/12/2026, com
+  HTTPS ativo). Ajustes finos da conferência visual mobile: login
+  com formulário primeiro no celular, espaçamentos do cadastro,
+  títulos de aba por página e correções de espaçamento em textos.
 - Deploy automático conectado em 21/12/2026: Cloudflare Builds ligado
   ao repositório `jord3v/tijolinho-saas`, branch `main`, com build na
   raiz e deploy aplicando as migrations remotas do D1 antes de
@@ -10,7 +15,7 @@
 ## 1.0.0 — 21 de dezembro de 2026
 
 - **Tijolinho SaaS**: versão hospedada com cadastro aberto pelo link
-  público, sem self-hosted. Repositório novo e privado, organizado na
+  público, sem self-hosted. Repositório novo, organizado na
   arquitetura do Controle Financeiro Pessoal: monorepo
   `apps/web` + `apps/api` + `packages/shared`, um Worker servindo
   front e API na mesma origem, D1 próprio.

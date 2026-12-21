@@ -113,7 +113,7 @@ async function submit() {
 </script>
 
 <template>
-  <main class="mx-auto flex w-full max-w-md flex-col px-4 py-10 md:py-14">
+  <main class="mx-auto flex w-full max-w-md flex-col px-4 py-6 md:py-14">
     <RouterLink
       to="/"
       class="mx-auto inline-flex items-center gap-2 text-xl font-bold text-[var(--text)] no-underline"
@@ -123,7 +123,7 @@ async function submit() {
     </RouterLink>
 
     <section
-      class="rise mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl shadow-slate-900/5 sm:p-8"
+      class="rise mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl shadow-slate-900/5 sm:mt-6 sm:p-8"
       aria-label="Criar conta"
     >
       <h1 class="font-display text-2xl font-bold">Criar conta</h1>
@@ -131,7 +131,7 @@ async function submit() {
         Grátis nesta fase. Monte seu primeiro desafio em menos de um minuto.
       </p>
 
-      <form class="relative mt-6" @submit.prevent="submit" novalidate>
+      <form class="relative mt-5 sm:mt-6" @submit.prevent="submit" novalidate>
         <div class="grid gap-4">
           <Field label="Nome" span="span-12" :error="errors.name">
             <input
@@ -200,7 +200,7 @@ async function submit() {
           </Field>
         </div>
 
-        <div class="mt-5">
+        <div class="mt-4 sm:mt-5">
           <label class="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed">
             <input
               v-model="form.termsAccepted"
@@ -228,9 +228,8 @@ async function submit() {
                 class="font-semibold text-[var(--accent)] no-underline hover:underline"
                 @click.stop
               >
-                Política de Privacidade
-              </RouterLink>
-              .
+                Política de Privacidade</RouterLink
+              >.
             </span>
           </label>
           <p v-if="errors.termsAccepted" class="field-error">{{ errors.termsAccepted }}</p>
@@ -247,7 +246,7 @@ async function submit() {
           />
         </div>
 
-        <button type="submit" class="btn-primary-cfp mt-6 min-h-12 w-full text-base" :disabled="busy">
+        <button type="submit" class="btn-primary-cfp mt-5 min-h-12 sm:mt-6 w-full text-base" :disabled="busy">
           {{ busy ? 'Criando conta…' : 'Criar conta' }}
         </button>
       </form>
@@ -263,7 +262,7 @@ async function submit() {
         </a>
       </template>
 
-      <p class="mt-6 text-center text-sm text-[var(--dim)]">
+      <p class="mt-4 text-center text-sm text-[var(--dim)] sm:mt-6">
         Já tem conta?
         <RouterLink to="/login" class="font-semibold text-[var(--accent)] no-underline hover:underline">
           Entrar
@@ -271,7 +270,7 @@ async function submit() {
       </p>
     </section>
 
-    <p class="mt-5 text-center text-xs text-[var(--dim)]">
+    <p class="mt-4 text-center text-xs text-[var(--dim)] sm:mt-5">
       O Tijolinho organiza seus depósitos. Seu dinheiro fica no seu banco.
     </p>
   </main>

@@ -182,7 +182,7 @@ const noteTints: Record<number, string> = {
                   <CalendarClock :size="17" class="shrink-0 text-[var(--accent)]" aria-hidden="true" />
                   <span>
                     Próximo depósito:
-                    <strong class="tnum">R$ 90,00</strong>
+                    <strong class="tnum">R$ 90,00</strong>{{ ' ' }}
                     <span class="text-[var(--dim)]">· semana 18, na sexta-feira</span>
                   </span>
                 </div>

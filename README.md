@@ -2,6 +2,8 @@
 
 **Construa sua reserva, um tijolinho por vez.**
 
+Link público: https://tijolinho-saas.jord3v.workers.dev
+
 Versão hospedada do Tijolinho: qualquer pessoa cria a conta pelo link
 público e usa direto, sem self-hosted. Desafios de **52 semanas** e
 **caixinhas** com cédulas reais, seleção direta Depositar/Sacar, 42
