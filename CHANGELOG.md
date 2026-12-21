@@ -1,0 +1,31 @@
+# Changelog
+
+## 1.0.0 — 21 de dezembro de 2026
+
+- **Tijolinho SaaS**: versão hospedada com cadastro aberto pelo link
+  público, sem self-hosted. Repositório novo e privado, organizado na
+  arquitetura do Controle Financeiro Pessoal: monorepo
+  `apps/web` + `apps/api` + `packages/shared`, um Worker servindo
+  front e API na mesma origem, D1 próprio.
+- Landing pública clean (branco/azul + terracota discreto), páginas
+  de Termos e Privacidade, cadastro com medidor de senha e aceite de
+  termos, login, recuperação de senha e verificação de e-mail com
+  estrutura pronta atrás de Resend opcional (honestamente pendente
+  sem provedor) e login Google atrás de credencial própria
+  (pendente, botão oculto sem ela).
+- App logado com paridade do self-hosted: Visão geral, desafios de
+  52 semanas e caixinhas (criar/editar em página em etapas, trava
+  após o primeiro depósito, excluir com modal), Depositar/Sacar por
+  seleção direta em lote transacional, 42 medalhas secretas com
+  requisitos só no servidor, central de notificações, PWA + Web Push
+  com VAPID gerado pelo serviço.
+- Conta: perfil, troca de senha revogando outras sessões, sessões
+  ativas, exportação dos dados em JSON, exclusão da conta.
+- Admin (e-mail de `ADMIN_EMAIL`, dentro de Ajustes): métricas
+  agregadas, lista de usuários com busca, desativar/reativar com
+  revogação de sessões, sem dados financeiros individuais.
+- Segurança: PBKDF2 com salt único, sessão opaca com hash, rate
+  limit de login/cadastro/recuperação por IP+e-mail, honeypot,
+  validação Zod compartilhada, CSP/no-store só na API, CSRF em
+  camadas, isolamento por usuário testado, limpeza automática no
+  cron. Ver docs/SEGURANCA.md.

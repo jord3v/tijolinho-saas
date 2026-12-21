@@ -1,0 +1,35 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "tijolinho-saas",
+  "main": "src/index.ts",
+  // URL pública workers.dev habilitada já no deploy.
+  "workers_dev": true,
+  "triggers": {
+    // 12h UTC = 9h em America/Sao_Paulo: push de depósito vencendo/
+    // atrasado, sequência em risco e limpeza de sessões/tokens.
+    "crons": ["0 12 * * *"]
+  },
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    // Front do monorepo (apps/web) servido pelo mesmo Worker.
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": ["/*"]
+  },
+  "vars": {
+    "APP_NAME": "Tijolinho",
+    // Quem se cadastrar com este e-mail vira admin (regra no servidor).
+    "ADMIN_EMAIL": "jorgemiguelto@gmail.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tijolinho-saas",
+      "database_id": "e7ee3e2a-361b-4116-a33c-0cd5179bc3ef",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

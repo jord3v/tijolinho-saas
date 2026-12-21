@@ -1,0 +1,24 @@
+{
+  "name": "tijolinho-saas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tijolinho SaaS — desafios de economia (52 semanas e caixinhas) hospedados, sem self-hosted. Monorepo apps/web + apps/api + packages/shared, um Worker na Cloudflare.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "npm run build -w @tijolinho/web && npm run db:migrate:local -w @tijolinho/api && npm run dev -w @tijolinho/api",
+    "dev:web": "npm run dev -w @tijolinho/web",
+    "build": "npm run build -w @tijolinho/shared && npm run build -w @tijolinho/web && npm run build -w @tijolinho/api",
+    "typecheck": "npm run typecheck -w @tijolinho/shared && npm run typecheck -w @tijolinho/web && npm run typecheck -w @tijolinho/api",
+    "test": "npm run test -w @tijolinho/api",
+    "db:migrate:local": "npm run db:migrate:local -w @tijolinho/api",
+    "db:migrate:remote": "npm run db:migrate:remote -w @tijolinho/api",
+    "deploy": "npm run build && npm run db:migrate:remote -w @tijolinho/api && npm run deploy -w @tijolinho/api"
+  }
+}
