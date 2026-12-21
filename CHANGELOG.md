@@ -1,5 +1,12 @@
 # Changelog
 
+## Não lançado
+
+- Deploy automático conectado em 21/12/2026: Cloudflare Builds ligado
+  ao repositório `jord3v/tijolinho-saas`, branch `main`, com build na
+  raiz e deploy aplicando as migrations remotas do D1 antes de
+  publicar o Worker.
+
 ## 1.0.0 — 21 de dezembro de 2026
 
 - **Tijolinho SaaS**: versão hospedada com cadastro aberto pelo link
