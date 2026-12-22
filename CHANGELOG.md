@@ -2,6 +2,21 @@
 
 ## Não lançado
 
+- Landing com widgets das funcionalidades e navegação redesenhada
+  (21/12/2026): a página pública virou vitrine do produto — prévia
+  fiel da Visão geral, widget interativo do desafio 52 semanas e das
+  Caixinhas com as cédulas reais (seleção direta depositar/sacar com
+  contagem e total, dados de exemplo marcados), medalhas
+  desbloqueadas e secretas cinza sem revelar requisito, central de
+  notificações e instalação no celular, como funciona em passos e
+  transparência. O convite de instalação também aparece na landing
+  para visitante mobile não instalado, sem bloquear. Navegação:
+  barra inferior mobile e topo desktop com quatro destinos
+  equilibrados (Visão geral, Desafios, Medalhas, Ajustes), estado
+  ativo em pílula, Ajustes visível sem depender do avatar
+  (administração continua dentro de Ajustes, só para admin) e
+  conteúdo com respiro acima da barra. Visão geral mobile mais
+  compacta, sem truncar a última medalha.
 - Padronização das telas de autenticação e auditoria mobile
   (21/12/2026): entrar, criar conta, esqueci/redefinir senha e
   verificar e-mail agora usam um layout único (`AuthLayout`) — mesma

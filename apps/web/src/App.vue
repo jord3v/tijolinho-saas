@@ -6,7 +6,7 @@
 // próprio e ficam fora deste layout.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { LayoutDashboard, Medal, BrickWall } from 'lucide-vue-next'
+import { LayoutDashboard, Medal, BrickWall, Settings } from 'lucide-vue-next'
 import { useAppStore } from './stores/app'
 import Toasts from './components/Toasts.vue'
 import NotificationsBell from './components/NotificationsBell.vue'
@@ -17,15 +17,22 @@ const route = useRoute()
 const router = useRouter()
 const store = useAppStore()
 
+// Quatro destinos equilibrados na barra mobile e no topo desktop.
+// Ajustes aqui é a conta/perfil do próprio usuário (e notificações);
+// a administração continua dentro de Ajustes, só para admin, fora da
+// navegação principal — como no Controle Financeiro Pessoal.
 const TABS = [
   { id: 'home', label: 'Visão geral', icon: LayoutDashboard, to: '/visao-geral' },
   { id: 'challenges', label: 'Desafios', icon: BrickWall, to: '/desafios' },
-  { id: 'medals', label: 'Medalhas', icon: Medal, to: '/medalhas' }
+  { id: 'medals', label: 'Medalhas', icon: Medal, to: '/medalhas' },
+  { id: 'settings', label: 'Ajustes', icon: Settings, to: '/ajustes?group=account' }
 ]
 
 const currentTab = computed(() => {
   if (route.path.startsWith('/desafios')) return 'challenges'
   if (route.path.startsWith('/medalhas')) return 'medals'
+  if (route.path.startsWith('/ajustes')) return 'settings'
+  if (route.path.startsWith('/notificacoes')) return ''
   return 'home'
 })
 
@@ -89,14 +96,14 @@ async function logout() {
 <template>
   <div
     class="min-h-screen overflow-x-clip bg-[var(--bg)]"
-    :class="publicRoute ? '' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0'"
+    :class="publicRoute ? '' : 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-0'"
   >
     <header
       v-if="!publicRoute && store.user"
       class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]"
       style="padding-top: env(safe-area-inset-top, 0px)"
     >
-      <div class="mx-auto flex max-w-6xl items-center gap-1.5 px-3 py-3 sm:gap-3 sm:px-4">
+      <div class="mx-auto flex max-w-6xl items-center gap-1.5 px-3 py-1.5 sm:gap-3 sm:px-4">
         <RouterLink
           to="/visao-geral"
           class="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 font-bold text-[var(--text)] no-underline lg:flex-none"
@@ -174,6 +181,7 @@ async function logout() {
             :key="tab.id"
             :to="tab.to"
             class="flex min-h-10 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition-colors"
+            :aria-current="currentTab === tab.id ? 'page' : undefined"
             :style="
               currentTab === tab.id
                 ? { background: 'var(--accent-soft)', color: 'var(--accent)' }
@@ -199,17 +207,28 @@ async function logout() {
       class="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
       style="padding-bottom: env(safe-area-inset-bottom, 0px)"
     >
-      <div class="grid grid-cols-3">
+      <div class="mx-auto grid max-w-md grid-cols-4 px-1">
         <RouterLink
           v-for="tab in TABS"
           :key="tab.id"
           :to="tab.to"
           :aria-label="tab.label"
-          class="flex flex-col items-center gap-0.5 px-1 py-2 no-underline"
+          class="flex min-h-[3.5rem] flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 no-underline"
+          :aria-current="currentTab === tab.id ? 'page' : undefined"
           :style="{ color: currentTab === tab.id ? 'var(--accent)' : 'var(--dim)' }"
         >
-          <component :is="tab.icon" :size="21" aria-hidden="true" />
-          <span class="text-[10px] leading-tight font-medium">{{ tab.label }}</span>
+          <span
+            class="flex h-7 w-12 items-center justify-center rounded-full transition-colors"
+            :style="currentTab === tab.id ? { background: 'var(--accent-soft)' } : undefined"
+          >
+            <component :is="tab.icon" :size="20" aria-hidden="true" />
+          </span>
+          <span
+            class="text-[11px] leading-tight whitespace-nowrap"
+            :class="currentTab === tab.id ? 'font-semibold' : 'font-medium'"
+          >
+            {{ tab.label }}
+          </span>
         </RouterLink>
       </div>
     </nav>

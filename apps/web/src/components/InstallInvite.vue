@@ -20,6 +20,10 @@ import {
 } from '../lib/pwa'
 import { notificationPermission, pushSupport } from '../lib/push'
 
+// `public`: na landing, sem barra inferior do app, o convite encosta
+// na base da tela; logado, fica acima da navegação mobile.
+const props = defineProps<{ public?: boolean }>()
+
 const DISMISS_KEY = 'tijolinho-install-invite-dismissed-at'
 const DISMISS_DAYS = 7
 
@@ -111,7 +115,7 @@ onMounted(() => {
   )
   // Some enquanto a barra de seleção (Depositar/Sacar) está ativa.
   const checkSelection = () => {
-    selectionActive.value = Boolean(document.querySelector('.selection-bar'))
+    selectionActive.value = Boolean(document.querySelector('.selection-bar, [data-widget-bar]'))
   }
   checkSelection()
   selectionObserver = new MutationObserver(checkSelection)
@@ -130,6 +134,7 @@ onBeforeUnmount(() => {
   <div
     v-if="show"
     class="install-invite fixed right-3 left-3 z-30 mx-auto max-w-[72rem] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-lg sm:right-4 sm:left-4"
+    :class="{ 'install-invite-public': props.public }"
     role="dialog"
     aria-label="Salvar o Tijolinho na tela inicial"
   >
@@ -195,8 +200,11 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .install-invite {
-  bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   animation: install-invite-in 0.3s ease both;
+}
+.install-invite-public {
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
 @keyframes install-invite-in {
   from {

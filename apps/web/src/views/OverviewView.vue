@@ -97,13 +97,13 @@ useAutoRefresh(load)
       <RouterLink to="/desafios/novo" class="btn-primary-cfp mt-4">Criar meu primeiro desafio</RouterLink>
     </div>
 
-    <div v-else-if="overview" class="mt-4 space-y-4">
-      <section class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
-        <p class="text-sm text-[var(--dim)]">Total guardado em desafios</p>
-        <p class="font-display tnum mt-0.5 text-3xl font-bold text-[var(--text)]">
+    <div v-else-if="overview" class="mt-3 space-y-3">
+      <section class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4">
+        <p class="text-[13px] text-[var(--dim)]">Total guardado em desafios</p>
+        <p class="font-display tnum mt-0.5 text-[1.65rem] leading-tight font-bold text-[var(--text)] sm:text-3xl">
           {{ formatCents(overview.totalSavedCents) }}
         </p>
-        <div class="mt-4">
+        <div class="mt-3">
           <ProgressBar
             :saved-cents="overview.totalSavedCents"
             :total-cents="overview.totalGoalCents"
@@ -111,7 +111,7 @@ useAutoRefresh(load)
             :deposits-count="overview.challenges.reduce((sum, c) => sum + c.depositsCount, 0)"
           />
         </div>
-        <div class="mt-4 grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-3">
+        <div class="mt-3 grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-3">
           <div class="min-w-0">
             <p class="text-xs text-[var(--dim)]">Meta total</p>
             <p class="tnum text-[13px] font-semibold whitespace-nowrap text-[var(--text)] min-[420px]:text-[15px] sm:text-base">
@@ -136,7 +136,7 @@ useAutoRefresh(load)
 
       <RouterLink
         to="/medalhas"
-        class="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        class="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5 transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <span
           class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
@@ -153,7 +153,7 @@ useAutoRefresh(load)
               {{ overview.medals.currentStreak === 1 ? 'semana' : 'semanas' }}
             </template>
           </span>
-          <span class="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--dim)]">
+          <span class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-snug text-[var(--dim)]">
             <template v-if="overview.medals.recent.length > 0">
               <span
                 v-for="medal in overview.medals.recent"
@@ -164,7 +164,7 @@ useAutoRefresh(load)
               >
                 <MedalIcon :name="medal.icon" :size="13" />
               </span>
-              <span class="truncate">
+              <span class="min-w-0">
                 Última: {{ overview.medals.recent[0].name }} ·
                 {{ overview.medals.secretCount }} ainda por conquistar
               </span>
@@ -188,7 +188,7 @@ useAutoRefresh(load)
       <RouterLink
         v-if="next"
         :to="`/desafios/${next.challengeId}`"
-        class="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        class="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5 transition-colors hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <span
           class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
@@ -201,7 +201,7 @@ useAutoRefresh(load)
           <span class="block text-sm font-semibold text-[var(--text)]">
             Próximo depósito: {{ formatCents(next.deposit.amountCents) }}
           </span>
-          <span class="block truncate text-xs text-[var(--dim)]">
+          <span class="block text-xs leading-snug break-words text-[var(--dim)]">
             {{ next.challengeName }} · {{ depositLabel(next.type, next.deposit.position) }}
             <template v-if="next.deposit.dueDate">
               · {{ formatDateBr(next.deposit.dueDate) }}
@@ -232,7 +232,7 @@ useAutoRefresh(load)
           <li
             v-for="(challenge, index) in activeChallenges"
             :key="challenge.id"
-            class="rise rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4"
+            class="rise rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4"
             :style="{ animationDelay: `${Math.min(index, 8) * 60}ms` }"
           >
             <p class="font-display min-w-0 font-semibold break-words text-[var(--text)]">

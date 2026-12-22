@@ -355,9 +355,9 @@ body { background: var(--bg); color: var(--text); }
 
 /* Navegação inferior mobile (padrão do Controle): toast e barra de
    seleção ficam acima dela e da safe-area; no desktop, canto normal. */
-.toast-wrap { bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
-body:has(.selection-bar) .toast-wrap { bottom: calc(10rem + env(safe-area-inset-bottom, 0px)); }
-.selection-bar { bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+.toast-wrap { bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+body:has(.selection-bar) .toast-wrap { bottom: calc(9.25rem + env(safe-area-inset-bottom, 0px)); }
+.selection-bar { bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 1024px) {
   .toast-wrap { bottom: 1rem; }
   body:has(.selection-bar) .toast-wrap { bottom: 6.75rem; }
