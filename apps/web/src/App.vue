@@ -11,6 +11,7 @@ import { useAppStore } from './stores/app'
 import Toasts from './components/Toasts.vue'
 import NotificationsBell from './components/NotificationsBell.vue'
 import InstallInvite from './components/InstallInvite.vue'
+import UpdateBanner from './components/UpdateBanner.vue'
 import { syncPushSubscription } from './lib/push'
 
 const route = useRoute()
@@ -95,7 +96,7 @@ async function logout() {
 
 <template>
   <div
-    class="min-h-screen overflow-x-clip bg-[var(--bg)]"
+    class="min-h-dvh overflow-x-clip bg-[var(--bg)]"
     :class="publicRoute ? '' : 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-0'"
   >
     <header
@@ -234,5 +235,6 @@ async function logout() {
     </nav>
   </div>
   <InstallInvite v-if="!publicRoute && store.user" />
+  <UpdateBanner />
   <Toasts />
 </template>

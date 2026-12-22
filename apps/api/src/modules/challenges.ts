@@ -7,7 +7,7 @@ import { challengeDeposits, challenges } from '../db/schema'
 import type { AppEnv, ChallengeRow, DepositRow, Runtime } from '../lib/context'
 import { challengePreferencesSchema, challengeSchema, fieldErrors } from '@tijolinho/shared/schemas'
 import { parseNotesCents, planBoxes, planWeeks52 } from '@tijolinho/shared/challenge'
-import type { ChallengeDetail, ChallengeSummary, Overview, OverviewNextDeposit, OverviewRecentDeposit } from '@tijolinho/shared/types'
+import type { ChallengeDetail, ChallengeSummary, Overview, OverviewActivityDay, OverviewNextDeposit, OverviewRecentDeposit } from '@tijolinho/shared/types'
 import { notifyMedalsUnlocked } from './notifications'
 
 export function registerChallenges(app: Hono<AppEnv>, rt: Runtime): void {
@@ -36,6 +36,18 @@ app.get('/api/overview', rt.requireUser, async (c) => {
   const summaries: ChallengeSummary[] = []
   const recent: OverviewRecentDeposit[] = []
   const nextCandidates: OverviewNextDeposit[] = []
+  // Gráfico de atividade (estilo GitHub): depósitos concluídos por
+  // dia nos últimos 12 meses, na data de America/Sao_Paulo — a data
+  // escolhida no depósito é gravada ao meio-dia UTC, então cai no
+  // dia certo nesse fuso.
+  const activityByDay = new Map<string, OverviewActivityDay>()
+  const activitySince = Date.now() - 371 * 24 * 60 * 60 * 1000
+  const dayFormat = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  })
   for (const challenge of rows) {
     const deposits = await rt.depositsOf(database, challenge.id)
     const summary = rt.summarize(challenge, deposits)
@@ -58,6 +70,13 @@ app.get('/api/overview', rt.requireUser, async (c) => {
           amountCents: deposit.amountCents,
           completedAt: deposit.completedAt
         })
+        if (deposit.completedAt >= activitySince) {
+          const date = dayFormat.format(new Date(deposit.completedAt))
+          const day = activityByDay.get(date) ?? { date, count: 0, totalCents: 0 }
+          day.count += 1
+          day.totalCents += deposit.amountCents
+          activityByDay.set(date, day)
+        }
       }
     }
   }
@@ -78,6 +97,7 @@ app.get('/api/overview', rt.requireUser, async (c) => {
     challenges: summaries,
     nextDeposit: dated[0] ?? nextCandidates[0] ?? null,
     recentDeposits: recent.sort((a, b) => b.completedAt - a.completedAt).slice(0, 5),
+    activity: [...activityByDay.values()].sort((a, b) => a.date.localeCompare(b.date)),
     medals: rt.medalsSummary(evaluation)
   }
   return c.json({ overview })

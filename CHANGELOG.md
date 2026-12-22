@@ -2,6 +2,19 @@
 
 ## Não lançado
 
+- Gráfico de atividade estilo GitHub na Visão geral e correção do
+  app instalado (21/12/2026): grade de dias dos depósitos concluídos
+  dos últimos 12 meses (agregado por dia na API, só do próprio
+  usuário), medindo a largura disponível — no celular mostra as
+  semanas recentes que cabem, no desktop células maiores e até 12
+  meses, sempre sem scroll horizontal; título diz o período, tocar
+  num dia mostra data, quantidade e total, legenda menos→mais e
+  estado vazio honesto. App salvo na tela inicial: `viewport-fit=
+  cover` para as safe-areas (notch e indicador) valerem de verdade,
+  HTML sem cache, service worker limpando Cache Storage ao ativar e
+  assumindo na hora, checagem de versão nova ao abrir/voltar ao app
+  e aviso discreto "Nova versão" com botão Atualizar (sem recarregar
+  sozinho e descartar formulário/seleção).
 - Landing com widgets das funcionalidades e navegação redesenhada
   (21/12/2026): a página pública virou vitrine do produto — prévia
   fiel da Visão geral, widget interativo do desafio 52 semanas e das

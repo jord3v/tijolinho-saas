@@ -22,9 +22,15 @@ const HTML_CSP = [
 function withSecurityHeaders(response: Response, request: Request): Response {
   const headers = new Headers(response.headers)
   const pathname = new URL(request.url).pathname
-  // Service worker e manifest nunca presos em cache: deploy novo
-  // assume na hora e o PWA não fica em versão velha.
-  if (pathname === '/sw.js' || pathname === '/manifest.webmanifest') {
+  // Service worker, manifest e HTML nunca presos em cache: deploy
+  // novo assume na hora e o PWA instalado não fica em versão velha
+  // (o HTML aponta para os assets com hash da versão atual).
+  const contentType = headers.get('Content-Type') ?? ''
+  if (
+    pathname === '/sw.js' ||
+    pathname === '/manifest.webmanifest' ||
+    contentType.includes('text/html')
+  ) {
     headers.set('Cache-Control', 'no-cache')
   }
   if (pathname === '/sw.js') {

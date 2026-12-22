@@ -16,8 +16,8 @@ const other = computed(() =>
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--surface)] text-[var(--text)]">
-    <header class="border-b border-[var(--border)]">
+  <div class="min-h-dvh bg-[var(--surface)] text-[var(--text)]">
+    <header class="border-b border-[var(--border)]" style="padding-top: env(safe-area-inset-top, 0px)">
       <div class="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3 md:px-6">
         <RouterLink
           to="/"

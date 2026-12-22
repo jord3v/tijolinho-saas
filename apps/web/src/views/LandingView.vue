@@ -142,7 +142,7 @@ const notifications = [
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--surface)] text-[var(--text)]">
+  <div class="min-h-dvh bg-[var(--surface)] text-[var(--text)]">
     <header
       class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur"
       style="padding-top: env(safe-area-inset-top, 0px)"

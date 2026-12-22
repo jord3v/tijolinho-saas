@@ -532,7 +532,7 @@ describe('visão geral', () => {
     const marked = await request(`/api/challenges/${weeksId}/deposits/${first.id}`, {
       method: 'PATCH',
       cookie,
-      body: { completed: true, completedDate: '2026-01-05' }
+      body: { completed: true, completedDate: new Date().toISOString().slice(0, 10) }
     })
     expect(marked.status).toBe(200)
 
@@ -577,6 +577,12 @@ describe('visão geral', () => {
     expect(other.body.overview.totalSavedCents).toBe(0)
     expect(other.body.overview.nextDeposit).toBeNull()
     expect(other.body.overview.recentDeposits).toHaveLength(0)
+    // Gráfico de atividade: o depósito de hoje aparece agregado por
+    // dia para o dono e não vaza para o outro usuário.
+    expect(overview.activity).toEqual([
+      { date: new Date().toISOString().slice(0, 10), count: 1, totalCents: 1000 }
+    ])
+    expect(other.body.overview.activity).toEqual([])
   })
 })
 

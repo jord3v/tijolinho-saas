@@ -99,6 +99,14 @@ export interface OverviewRecentDeposit {
   completedAt: number
 }
 
+/** Um dia do gráfico de atividade (estilo GitHub) da Visão geral. */
+export interface OverviewActivityDay {
+  /** Data do depósito em America/Sao_Paulo, YYYY-MM-DD. */
+  date: string
+  count: number
+  totalCents: number
+}
+
 export interface Overview {
   totalSavedCents: number
   totalGoalCents: number
@@ -107,6 +115,8 @@ export interface Overview {
   challenges: ChallengeSummary[]
   nextDeposit: OverviewNextDeposit | null
   recentDeposits: OverviewRecentDeposit[]
+  /** Depósitos concluídos por dia, últimos 12 meses, só do usuário. */
+  activity: OverviewActivityDay[]
   medals: MedalsSummary
 }
 

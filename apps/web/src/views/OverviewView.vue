@@ -15,6 +15,7 @@ import ProgressBar from '../components/ProgressBar.vue'
 import PageHeader from '../components/PageHeader.vue'
 import { useAutoRefresh } from '../lib/auto-refresh'
 import MedalIcon from '../components/MedalIcon.vue'
+import DepositActivityGraph from '../components/DepositActivityGraph.vue'
 
 const store = useAppStore()
 const overview = ref<Overview | null>(null)
@@ -133,6 +134,7 @@ useAutoRefresh(load)
         </div>
       </section>
 
+      <DepositActivityGraph :activity="overview.activity ?? []" />
 
       <RouterLink
         to="/medalhas"

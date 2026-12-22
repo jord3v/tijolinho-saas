@@ -15,7 +15,9 @@ defineProps<{
 </script>
 
 <template>
-  <main class="mx-auto flex w-full max-w-md flex-col px-4 py-6 sm:py-10 md:py-14">
+  <main
+    class="mx-auto flex w-full max-w-md flex-col px-4 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:py-10 md:py-14"
+  >
     <RouterLink
       to="/"
       class="mx-auto inline-flex min-h-11 items-center gap-2 text-xl font-bold text-[var(--text)] no-underline"

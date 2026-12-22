@@ -59,6 +59,21 @@ export async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unava
   return choice.outcome
 }
 
+// Nova versão do app: quando um service worker novo assume uma
+// página que já tinha controlador, avisamos a interface para
+// oferecer recarregar — sem recarregar sozinho e descartar
+// formulário ou seleção em andamento.
+let updateAvailable = false
+const updateListeners = new Set<() => void>()
+export function onUpdateAvailable(listener: () => void): () => void {
+  updateListeners.add(listener)
+  if (updateAvailable) listener()
+  return () => updateListeners.delete(listener)
+}
+export function reloadForUpdate(): void {
+  window.location.reload()
+}
+
 /** Chamado uma vez no main.ts, antes de montar o app. */
 export function initPwa(): void {
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -73,8 +88,31 @@ export function initPwa(): void {
     for (const listener of installedListeners) listener()
   })
   if ('serviceWorker' in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller)
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // Primeira instalação não é atualização; troca de controlador
+      // numa página já controlada é deploy novo assumindo.
+      if (!hadController || updateAvailable) return
+      updateAvailable = true
+      for (const listener of updateListeners) listener()
+    })
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined)
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((registration) => {
+          // O app salvo na tela inicial pode ficar dias suspenso sem
+          // navegar: confere versão nova ao abrir e ao voltar para
+          // ele, em vez de esperar o navegador decidir.
+          const check = () => {
+            registration.update().catch(() => undefined)
+          }
+          check()
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') check()
+          })
+          window.addEventListener('focus', check)
+        })
+        .catch(() => undefined)
     })
   }
 }

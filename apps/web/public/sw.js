@@ -1,17 +1,38 @@
-// Service worker do Tijolinho.
+// Service worker do Tijolinho. Versão: 2026-12-21.2
 //
 // Estratégia conservadora de propósito: este SW NÃO guarda cache de
 // HTML, JS, CSS nem API. Ele existe para receber push e abrir o app
 // no destino certo. Sem cache, um deploy novo nunca fica preso numa
 // versão velha do front — o navegador sempre busca da rede, como
 // antes do PWA. Não adicione cache aqui sem pensar no deploy.
+//
+// Ao ativar, apaga qualquer Cache Storage que exista (versões
+// antigas ou experimentos) para o app instalado nunca servir tela
+// velha, e assume as janelas abertas na hora (clients.claim). A
+// página detecta a troca de controlador e oferece "nova versão".
 
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async () => {
+      try {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      } catch {
+        /* sem Cache Storage, nada a limpar */
+      }
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("push", (event) => {
