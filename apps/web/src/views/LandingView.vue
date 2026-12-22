@@ -1,36 +1,33 @@
 <script setup lang="ts">
-// Landing pública do Tijolinho SaaS como vitrine do produto: os
-// widgets abaixo são as funcionalidades de verdade, com os mesmos
-// componentes do app (ProgressBar, BoxItem com as cédulas reais,
-// NoteGroup, MedalIcon) e seleção direta que funciona aqui mesmo,
-// com dados de exemplo marcados. Branco + azul SaaS, terracota
-// discreto da marca, ícones Lucide.
-import { computed, ref } from 'vue'
+// Landing pública do Tijolinho SaaS: impacto com pouca informação
+// (pedido do Jorge em 21/12/2026). Hero azul profundo com o produto
+// como estrela, três seções com UM widget grande cada (52 semanas,
+// Caixinhas, medalhas) e CTA final. Os widgets são os componentes
+// reais do app, com seleção direta funcionando e dados de exemplo
+// marcados. Sem depoimento, número de usuários ou avaliação.
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
   ArrowRight,
   Bell,
-  BellRing,
   BrickWall,
   CalendarClock,
   Check,
   ChevronRight,
   Flame,
-  LayoutGrid,
   Lock,
   Medal,
   MousePointerClick,
-  ShieldCheck,
-  Smartphone,
   X
 } from 'lucide-vue-next'
 import ProgressBar from '../components/ProgressBar.vue'
 import BoxItem from '../components/BoxItem.vue'
 import NoteGroup from '../components/NoteGroup.vue'
 import MedalIcon from '../components/MedalIcon.vue'
+import DepositActivityGraph from '../components/DepositActivityGraph.vue'
 import InstallInvite from '../components/InstallInvite.vue'
 import { formatCents } from '../utils'
-import type { ChallengeDeposit } from '@tijolinho/shared/types'
+import type { ChallengeDeposit, OverviewActivityDay } from '@tijolinho/shared/types'
 
 interface DemoItem {
   id: string
@@ -115,122 +112,163 @@ const boxesTotal = computed(() => boxes.value.reduce((sum, b) => sum + b.amountC
 const earnedMedals = [
   { icon: 'Sprout', name: 'Primeiro passo' },
   { icon: 'Flag', name: 'Primeira parede' },
-  { icon: 'Flame', name: 'Sequência acesa' }
+  { icon: 'Flame', name: 'Sequência acesa' },
+  { icon: 'BrickWall', name: 'Constância' }
 ]
-const lockedMedals = ['Trophy', 'Vault', 'Mountain', 'Crown', 'Gem']
+const lockedMedals = ['Trophy', 'Vault', 'Mountain', 'Crown']
 
-const notifications = [
-  {
-    icon: CalendarClock,
-    title: 'Depósito de amanhã: R$ 30,00',
-    body: 'Reserva 2027 · Semana 6 · sexta-feira',
-    when: 'hoje, 9h'
-  },
-  {
-    icon: Medal,
-    title: 'Medalha desbloqueada',
-    body: 'Você conquistou uma medalha secreta. Abra para ver qual foi.',
-    when: 'ontem'
-  },
-  {
-    icon: Flame,
-    title: 'Sua sequência continua',
-    body: 'Guarde nesta semana para manter a sequência de 5 semanas.',
-    when: 'segunda'
+// Atividade de exemplo para o gráfico estilo GitHub do hero:
+// depósitos semanais recentes, valores crescendo, uma semana pulada.
+const exampleActivity: OverviewActivityDay[] = (() => {
+  const days: OverviewActivityDay[] = []
+  const today = new Date()
+  for (let weeksAgo = 23; weeksAgo >= 0; weeksAgo -= 1) {
+    if (weeksAgo === 9) continue
+    const date = new Date(today)
+    date.setDate(today.getDate() - weeksAgo * 7 - ((today.getDay() + 2) % 7))
+    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    days.push({ date: iso, count: weeksAgo % 5 === 0 ? 2 : 1, totalCents: (24 - weeksAgo) * 500 })
+    if (weeksAgo % 2 === 0) {
+      const extra = new Date(date)
+      extra.setDate(date.getDate() + 2)
+      const extraIso = `${extra.getFullYear()}-${String(extra.getMonth() + 1).padStart(2, '0')}-${String(extra.getDate()).padStart(2, '0')}`
+      if (extra <= today) days.push({ date: extraIso, count: 1, totalCents: 3500 })
+    }
+    if (weeksAgo % 3 === 1) {
+      const extra = new Date(date)
+      extra.setDate(date.getDate() - 3)
+      const extraIso = `${extra.getFullYear()}-${String(extra.getMonth() + 1).padStart(2, '0')}-${String(extra.getDate()).padStart(2, '0')}`
+      days.push({ date: extraIso, count: 1, totalCents: 2500 })
+    }
   }
-]
+  return days
+})()
+
+// Total do hero contando até o valor de exemplo, uma vez, ao abrir.
+const heroTotal = ref(0)
+const HERO_TOTAL_CENTS = 137700
+let countFrame = 0
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroTotal.value = HERO_TOTAL_CENTS
+    return
+  }
+  const start = performance.now()
+  const tick = (now: number) => {
+    const progress = Math.min(1, (now - start) / 1100)
+    heroTotal.value = Math.round(HERO_TOTAL_CENTS * (1 - Math.pow(1 - progress, 3)))
+    if (progress < 1) countFrame = requestAnimationFrame(tick)
+  }
+  countFrame = requestAnimationFrame(tick)
+})
+onBeforeUnmount(() => cancelAnimationFrame(countFrame))
+
+// Entrada suave das seções ao rolar, sem exagero.
+const vReveal = {
+  mounted(el: HTMLElement) {
+    el.classList.add('reveal')
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            el.classList.add('revealed')
+            observer.disconnect()
+          }
+        }
+      },
+      { threshold: 0.12 }
+    )
+    observer.observe(el)
+  }
+}
 </script>
 
 <template>
   <div class="min-h-dvh bg-[var(--surface)] text-[var(--text)]">
-    <header
-      class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur"
-      style="padding-top: env(safe-area-inset-top, 0px)"
-    >
-      <div class="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-2.5 md:px-6">
-        <RouterLink
-          to="/"
-          class="inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-bold text-[var(--text)] no-underline"
-        >
-          <span class="flex h-8 w-8 items-center justify-center rounded-lg" style="background: var(--brand-soft)">
-            <BrickWall :size="20" class="text-[var(--brand)]" aria-hidden="true" />
-          </span>
-          Tijolinho
-        </RouterLink>
-        <nav class="ml-4 hidden items-center gap-1 text-sm font-medium lg:flex" aria-label="Seções">
-          <a href="#desafios" class="rounded-lg px-3 py-2 text-[var(--dim)] no-underline hover:bg-[var(--bg)] hover:text-[var(--text)]">Desafios</a>
-          <a href="#medalhas" class="rounded-lg px-3 py-2 text-[var(--dim)] no-underline hover:bg-[var(--bg)] hover:text-[var(--text)]">Medalhas</a>
-          <a href="#celular" class="rounded-lg px-3 py-2 text-[var(--dim)] no-underline hover:bg-[var(--bg)] hover:text-[var(--text)]">No celular</a>
-          <a href="#como-funciona" class="rounded-lg px-3 py-2 text-[var(--dim)] no-underline hover:bg-[var(--bg)] hover:text-[var(--text)]">Como funciona</a>
-        </nav>
-        <div class="ml-auto flex shrink-0 items-center gap-2">
-          <RouterLink to="/login" class="btn-ghost-outline no-underline">Entrar</RouterLink>
-          <RouterLink to="/cadastro" class="btn-primary-cfp no-underline">
-            Criar conta<span class="hidden sm:inline">&nbsp;grátis</span>
+    <!-- Hero azul profundo: o produto é a estrela -->
+    <div class="hero-bg relative overflow-hidden text-white">
+      <header
+        class="sticky top-0 z-40 border-b border-white/10 bg-[#0a1c44]/85 backdrop-blur"
+        style="padding-top: env(safe-area-inset-top, 0px)"
+      >
+        <div class="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-2.5 md:px-6">
+          <RouterLink
+            to="/"
+            class="inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-bold text-white no-underline"
+          >
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
+              <BrickWall :size="20" class="text-orange-300" aria-hidden="true" />
+            </span>
+            Tijolinho
           </RouterLink>
+          <div class="ml-auto flex shrink-0 items-center gap-2">
+            <RouterLink
+              to="/login"
+              class="inline-flex min-h-11 items-center rounded-lg px-3.5 font-semibold text-white no-underline transition hover:bg-white/10"
+            >
+              Entrar
+            </RouterLink>
+            <RouterLink
+              to="/cadastro"
+              class="inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold whitespace-nowrap text-[#0a1c44] no-underline shadow-lg shadow-black/20 transition hover:bg-blue-50"
+            >
+              Começar agora
+            </RouterLink>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <main>
-      <!-- Hero com prévia fiel da Visão geral -->
-      <section class="border-b border-[var(--border)]" style="background: var(--bg)">
-        <div class="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-8 md:px-6 lg:grid-cols-2 lg:gap-12 lg:py-14">
+      <section class="relative mx-auto w-full max-w-6xl px-4 pt-10 pb-12 md:px-6 lg:pt-16 lg:pb-16">
+        <div class="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div class="min-w-0">
             <p
-              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[var(--brand)]"
-              style="background: var(--brand-soft)"
+              class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-blue-100"
             >
-              <BrickWall :size="14" aria-hidden="true" />
-              Desafios de economia
+              <BrickWall :size="14" class="text-orange-300" aria-hidden="true" />
+              52 SEMANAS · CAIXINHAS · 42 MEDALHAS
             </p>
-            <h1 class="font-display mt-4 text-[1.9rem] leading-[1.15] font-bold break-words sm:text-5xl">
-              Construa sua reserva, um tijolinho por vez.
+            <h1
+              class="font-display mt-5 text-[2.55rem] leading-[1.02] font-bold tracking-tight break-words sm:text-6xl lg:text-[4.2rem]"
+            >
+              Sua reserva de 2027 começa com um
+              <span class="text-orange-300">tijolinho</span>.
             </h1>
-            <p class="mt-3 max-w-lg leading-relaxed text-[var(--dim)] sm:text-lg">
-              Desafios de 52 semanas e caixinhas com as cédulas reais do real para você guardar
-              toda semana, sem planilha. O dinheiro fica no seu banco; aqui você organiza os
-              depósitos e vê a reserva crescer.
+            <p class="mt-4 max-w-md text-lg leading-relaxed text-blue-100">
+              Guarde um valor toda semana, marque no app e veja a parede subir.
             </p>
-            <div class="mt-5 flex gap-2.5 [&>*]:flex-1 sm:[&>*]:flex-none">
-              <RouterLink to="/cadastro" class="btn-primary-cfp min-h-12 px-5 text-base whitespace-nowrap no-underline">
-                Criar conta grátis
-                <ArrowRight :size="18" class="ml-2 shrink-0" aria-hidden="true" />
+            <div class="mt-7 flex gap-2.5 [&>*]:flex-1 sm:[&>*]:flex-none">
+              <RouterLink
+                to="/cadastro"
+                class="inline-flex min-h-14 items-center justify-center rounded-xl bg-white px-6 text-base font-bold whitespace-nowrap text-[#0a1c44] no-underline shadow-xl shadow-black/25 transition hover:-translate-y-0.5 hover:bg-blue-50"
+              >
+                Começar agora
+                <ArrowRight :size="19" class="ml-2 shrink-0" aria-hidden="true" />
               </RouterLink>
-              <a href="#desafios" class="btn-ghost-outline min-h-12 px-5 text-base whitespace-nowrap no-underline">
-                Ver funcionando
-              </a>
+              <RouterLink
+                to="/login"
+                class="inline-flex min-h-14 items-center justify-center rounded-xl border border-white/30 bg-white/5 px-6 text-base font-semibold whitespace-nowrap text-white no-underline transition hover:bg-white/15"
+              >
+                Entrar
+              </RouterLink>
             </div>
-            <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--dim)]">
+            <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-blue-100">
               <li class="flex items-center gap-1.5">
-                <Check :size="16" class="text-[var(--income)]" aria-hidden="true" /> Grátis nesta fase
+                <Check :size="16" class="text-emerald-300" aria-hidden="true" /> Grátis
               </li>
               <li class="flex items-center gap-1.5">
-                <Check :size="16" class="text-[var(--income)]" aria-hidden="true" /> Sem cartão de crédito
+                <Check :size="16" class="text-emerald-300" aria-hidden="true" /> Sem cartão
               </li>
               <li class="flex items-center gap-1.5">
-                <Check :size="16" class="text-[var(--income)]" aria-hidden="true" /> Seu dinheiro fica no seu banco
+                <Check :size="16" class="text-emerald-300" aria-hidden="true" /> O dinheiro fica no seu banco
               </li>
             </ul>
-            <dl class="mt-7 grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-5">
-              <div>
-                <dt class="text-xs text-[var(--dim)]">Desafio do ano</dt>
-                <dd class="tnum mt-0.5 text-base font-bold whitespace-nowrap sm:text-lg">52 semanas</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-[var(--dim)]">Cédulas reais</dt>
-                <dd class="tnum mt-0.5 text-base font-bold whitespace-nowrap sm:text-lg">R$ 2 a 200</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-[var(--dim)]">Medalhas secretas</dt>
-                <dd class="tnum mt-0.5 text-base font-bold whitespace-nowrap sm:text-lg">42</dd>
-              </div>
-            </dl>
           </div>
 
-          <!-- Prévia da Visão geral, igual à tela do app -->
-          <div class="min-w-0" aria-label="Exemplo da Visão geral do Tijolinho">
-            <div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl shadow-slate-900/5">
+          <!-- Prévia grande e fiel da Visão geral -->
+          <div class="relative min-w-0 pt-12 pb-5" aria-label="Exemplo da Visão geral do Tijolinho">
+            <div
+              class="hero-card overflow-hidden rounded-3xl border border-white/20 bg-[var(--surface)] text-[var(--text)] shadow-2xl shadow-black/40"
+            >
               <div class="flex items-center gap-2 border-b border-[var(--border)] px-4 py-2.5">
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg" style="background: var(--brand-soft)">
                   <BrickWall :size="17" class="text-[var(--brand)]" aria-hidden="true" />
@@ -244,42 +282,18 @@ const notifications = [
                 <span class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-[var(--accent)]" style="background: var(--brand-soft)" aria-hidden="true">JM</span>
               </div>
               <div class="space-y-3 px-4 py-4" style="background: var(--bg)">
-                <div>
-                  <p class="font-display text-lg leading-tight font-bold">Visão geral</p>
-                  <p class="text-[13px] text-[var(--dim)]">Quanto você já guardou e o que pede sua atenção.</p>
-                </div>
                 <div class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
                   <p class="text-[13px] text-[var(--dim)]">Total guardado em desafios</p>
-                  <p class="tnum mt-0.5 text-[1.7rem] leading-tight font-bold">R$ 1.377,00</p>
-                  <div class="mt-3">
+                  <p class="tnum mt-0.5 text-[2rem] leading-tight font-bold">{{ formatCents(heroTotal) }}</p>
+                  <div class="mt-2.5">
                     <ProgressBar :saved-cents="137700" :total-cents="300000" :done-count="24" :deposits-count="82" />
                   </div>
-                  <div class="mt-3 grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-3">
-                    <div class="min-w-0">
-                      <p class="text-xs text-[var(--dim)]">Meta total</p>
-                      <p class="tnum text-sm font-semibold whitespace-nowrap">R$ 3.000,00</p>
-                    </div>
-                    <div class="min-w-0">
-                      <p class="text-xs text-[var(--dim)]">Falta guardar</p>
-                      <p class="tnum text-sm font-semibold whitespace-nowrap">R$ 1.623,00</p>
-                    </div>
-                    <div class="min-w-0">
-                      <p class="text-xs text-[var(--dim)]">Progresso</p>
-                      <p class="tnum text-sm font-semibold whitespace-nowrap text-[var(--accent)]">45,9%</p>
-                    </div>
+                  <div class="mt-3 flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-3 text-sm">
+                    <span class="text-[var(--dim)]">Meta <strong class="tnum text-[var(--text)]">R$ 3.000,00</strong></span>
+                    <span class="tnum font-bold text-[var(--accent)]">45,9%</span>
                   </div>
                 </div>
-                <div class="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5">
-                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style="background: var(--warn-soft); color: var(--warn)" aria-hidden="true">
-                    <Medal :size="20" />
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-sm font-semibold">9 de 42 medalhas · sequência de 5 semanas</span>
-                    <span class="mt-0.5 block text-xs text-[var(--dim)]">Última: Primeira parede · 33 ainda por conquistar</span>
-                  </span>
-                  <Flame :size="18" class="shrink-0" style="color: var(--expense)" aria-hidden="true" />
-                  <ChevronRight :size="18" class="shrink-0 text-[var(--dim)]" aria-hidden="true" />
-                </div>
+                <DepositActivityGraph :activity="exampleActivity" />
                 <div class="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5">
                   <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style="background: var(--brand-soft); color: var(--brand)" aria-hidden="true">
                     <CalendarClock :size="20" />
@@ -292,406 +306,292 @@ const notifications = [
                 </div>
               </div>
             </div>
-            <p class="mt-3 text-center text-xs text-[var(--dim)]">Exemplo da interface, com valores ilustrativos.</p>
+            <div
+              class="absolute top-1 -left-1 z-10 flex items-center gap-2 rounded-2xl bg-white px-3 py-2 text-[var(--text)] shadow-xl shadow-black/30 sm:-left-5"
+              aria-hidden="true"
+            >
+              <span class="flex h-8 w-8 items-center justify-center rounded-full" style="background: var(--warn-soft); color: var(--warn)">
+                <Medal :size="17" />
+              </span>
+              <span class="text-xs leading-tight font-bold">Medalha desbloqueada<br /><span class="font-medium text-[var(--dim)]">Primeira parede</span></span>
+            </div>
+            <div
+              class="absolute -right-1 bottom-0 z-10 flex items-center gap-2 rounded-2xl bg-white px-3 py-2 text-[var(--text)] shadow-xl shadow-black/30 sm:-right-4"
+              aria-hidden="true"
+            >
+              <Flame :size="18" style="color: var(--expense)" />
+              <span class="text-xs leading-tight font-bold">5 semanas seguidas<br /><span class="font-medium text-[var(--dim)]">guardando sem falhar</span></span>
+            </div>
           </div>
         </div>
+
+        <dl class="mt-14 grid grid-cols-3 gap-3 border-t border-white/15 pt-7 lg:mt-16">
+          <div class="min-w-0">
+            <dd class="tnum text-[1.35rem] font-bold whitespace-nowrap sm:text-4xl">52</dd>
+            <dt class="mt-1 text-xs text-blue-200 sm:text-sm">semanas de desafio</dt>
+          </div>
+          <div class="min-w-0">
+            <dd class="tnum text-[1.35rem] font-bold whitespace-nowrap sm:text-4xl">R$ 6.890</dd>
+            <dt class="mt-1 text-xs text-blue-200 sm:text-sm">começando com R$ 5 por semana</dt>
+          </div>
+          <div class="min-w-0">
+            <dd class="tnum text-[1.35rem] font-bold whitespace-nowrap sm:text-4xl">42</dd>
+            <dt class="mt-1 text-xs text-blue-200 sm:text-sm">medalhas secretas</dt>
+          </div>
+        </dl>
       </section>
+    </div>
 
-      <!-- Widgets interativos dos dois desafios -->
-      <section id="desafios" class="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-10 md:px-6 lg:py-14">
-        <div class="max-w-2xl">
-          <h2 class="font-display text-2xl font-bold sm:text-3xl">Toque e veja como funciona</h2>
-          <p class="mt-2 leading-relaxed text-[var(--dim)]">
-            Estes são os widgets de verdade, com dados de exemplo. Toque nas semanas ou nas
-            caixinhas para selecionar e depositar vários de uma vez — igual dentro do app, sem
-            modo de seleção e sem formulário.
-          </p>
-        </div>
-
-        <div class="mt-7 grid items-start gap-5 lg:grid-cols-2">
-          <!-- Widget 52 semanas -->
-          <article class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
-            <div class="flex items-start gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style="background: var(--accent-soft); color: var(--accent)" aria-hidden="true">
-                <CalendarClock :size="20" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <h3 class="font-display text-base font-bold">Desafio 52 semanas</h3>
-                <p class="text-[13px] leading-snug text-[var(--dim)]">
-                  Um valor por semana, crescendo até o fim do ano. Começando com R$ 5 e somando
-                  R$ 5, a semana 52 é R$ 260 e o ano fecha em {{ formatCents(weeksYearTotal) }}.
-                </p>
-              </div>
+    <main>
+      <!-- 52 semanas -->
+      <section id="desafios" v-reveal class="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14 md:px-6 lg:py-20">
+        <div class="grid items-center gap-8 lg:grid-cols-[1fr_1.25fr] lg:gap-14">
+          <div class="min-w-0">
+            <p class="text-xs font-bold tracking-[0.14em] text-[var(--accent)]">DESAFIO 52 SEMANAS</p>
+            <h2 class="font-display mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-5xl">
+              R$ 5 hoje.<br />R$ 6.890 no fim do ano.
+            </h2>
+            <p class="mt-3 max-w-md text-lg leading-relaxed text-[var(--dim)]">
+              Um valor por semana, crescendo aos poucos. Toque nas semanas e deposite várias de
+              uma vez — testa aqui mesmo.
+            </p>
+          </div>
+          <article class="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-xl shadow-slate-900/8">
+            <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
+              <p class="min-w-0 flex-1 text-sm font-bold">Reserva 2027</p>
+              <p class="tnum shrink-0 text-xs text-[var(--dim)]">{{ weeksDemo.doneCount.value }} de 52 semanas</p>
               <span class="badge badge-muted shrink-0">Exemplo</span>
             </div>
             <div class="px-4 py-4 sm:px-5" style="background: var(--bg)">
-              <div class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5">
-                <div class="flex items-baseline justify-between gap-3">
-                  <p class="text-sm font-semibold">Reserva 2027</p>
-                  <p class="tnum text-xs text-[var(--dim)]">
-                    {{ weeksDemo.doneCount.value }} de 52 semanas
-                  </p>
-                </div>
-                <div class="mt-2.5">
-                  <ProgressBar
-                    :saved-cents="weeksDemo.saved.value"
-                    :total-cents="weeksYearTotal"
-                    :done-count="weeksDemo.doneCount.value"
-                    :deposits-count="52"
-                  />
-                </div>
-                <p class="mt-4 mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">
-                  Primeiras 12 semanas
-                </p>
-                <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                  <button
-                    v-for="week in weeks"
-                    :key="week.id"
-                    type="button"
-                    data-widget-item
-                    :aria-pressed="weeksDemo.selected.value.includes(week.id)"
-                    :aria-label="`Semana ${week.position}, ${formatCents(week.amountCents)}${week.completedAt !== null ? ', depositada' : ''}`"
-                    class="relative min-h-16 rounded-[var(--radius)] border p-2 text-left transition"
-                    :class="
-                      weeksDemo.selected.value.includes(week.id)
-                        ? week.completedAt !== null
-                          ? 'border-[var(--expense)] bg-[var(--expense-soft)] ring-2 ring-[var(--expense)]/30'
-                          : 'border-[var(--accent)] bg-[var(--accent-soft)] ring-2 ring-[var(--accent)]/30'
-                        : week.completedAt !== null
-                          ? 'border-[var(--income)]/40 bg-[var(--income-soft)]'
-                          : 'border-[var(--border)] bg-[var(--surface)]'
-                    "
-                    @click="weeksDemo.toggle(week)"
-                  >
-                    <span class="flex items-center justify-between gap-1">
-                      <span class="text-[11px] font-semibold text-[var(--dim)]">Sem. {{ week.position }}</span>
-                      <Check
-                        v-if="week.completedAt !== null && !weeksDemo.selected.value.includes(week.id)"
-                        :size="14"
-                        class="text-[var(--income)]"
-                        aria-hidden="true"
-                      />
-                      <X
-                        v-else-if="week.completedAt !== null"
-                        :size="14"
-                        class="text-[var(--expense)]"
-                        aria-hidden="true"
-                      />
-                    </span>
-                    <span class="tnum block text-sm font-bold">{{ formatCents(week.amountCents) }}</span>
-                    <NoteGroup :cents="week.amountCents" static />
-                  </button>
-                </div>
-                <div
-                  v-if="weeksDemo.selected.value.length > 0"
-                  data-widget-bar
-                  class="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-md"
+              <ProgressBar
+                :saved-cents="weeksDemo.saved.value"
+                :total-cents="weeksYearTotal"
+                :done-count="weeksDemo.doneCount.value"
+                :deposits-count="52"
+              />
+              <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                <button
+                  v-for="week in weeks"
+                  :key="week.id"
+                  type="button"
+                  data-widget-item
+                  :aria-pressed="weeksDemo.selected.value.includes(week.id)"
+                  :aria-label="`Semana ${week.position}, ${formatCents(week.amountCents)}${week.completedAt !== null ? ', depositada' : ''}`"
+                  class="relative min-h-16 rounded-[var(--radius)] border p-2 text-left transition hover:-translate-y-0.5"
+                  :class="
+                    weeksDemo.selected.value.includes(week.id)
+                      ? week.completedAt !== null
+                        ? 'border-[var(--expense)] bg-[var(--expense-soft)] ring-2 ring-[var(--expense)]/30'
+                        : 'border-[var(--accent)] bg-[var(--accent-soft)] ring-2 ring-[var(--accent)]/30'
+                      : week.completedAt !== null
+                        ? 'border-[var(--income)]/40 bg-[var(--income-soft)]'
+                        : 'border-[var(--border)] bg-[var(--surface)]'
+                  "
+                  @click="weeksDemo.toggle(week)"
                 >
-                  <p class="tnum min-w-0 flex-1 basis-full text-sm sm:basis-auto">
-                    <strong>{{ weeksDemo.selected.value.length }}</strong>
-                    {{ weeksDemo.selected.value.length === 1 ? 'semana' : 'semanas' }} ·
-                    <strong>{{ formatCents(weeksDemo.total.value) }}</strong>
-                  </p>
-                  <button type="button" class="btn-ghost-outline min-h-11 flex-1 px-3 sm:flex-none" @click="weeksDemo.clear()">
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    class="min-h-11 flex-1 rounded-[var(--radius)] px-4 text-sm font-semibold text-white sm:flex-none"
-                    :style="{ background: weeksDemo.kind.value === 'withdraw' ? 'var(--expense)' : 'var(--accent)' }"
-                    @click="weeksDemo.apply()"
-                  >
-                    {{ weeksDemo.kind.value === 'withdraw' ? 'Sacar' : 'Depositar' }}
-                  </button>
-                </div>
-                <p v-else class="mt-3 flex items-center gap-1.5 text-[13px] text-[var(--dim)]" role="status">
-                  <MousePointerClick :size="15" aria-hidden="true" />
-                  {{ weeksDemo.message.value || 'Toque numa semana para selecionar. Toque numa depositada para sacar.' }}
-                </p>
-                <p v-if="weeksDemo.selected.value.length > 0 && weeksDemo.message.value" class="sr-only" role="status">
-                  {{ weeksDemo.message.value }}
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Widget Caixinhas -->
-          <article class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
-            <div class="flex items-start gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style="background: var(--brand-soft); color: var(--brand)" aria-hidden="true">
-                <LayoutGrid :size="20" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <h3 class="font-display text-base font-bold">Caixinhas com cédulas reais</h3>
-                <p class="text-[13px] leading-snug text-[var(--dim)]">
-                  Uma grade de notas de R$ 2 a R$ 200, na ordem que você quiser guardar. Nota
-                  depositada fica opaca, com o check verde.
-                </p>
-              </div>
-              <span class="badge badge-muted shrink-0">Exemplo</span>
-            </div>
-            <div class="px-4 py-4 sm:px-5" style="background: var(--bg)">
-              <div class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5">
-                <div class="flex items-baseline justify-between gap-3">
-                  <p class="text-sm font-semibold">Caixinhas da viagem</p>
-                  <p class="tnum text-xs text-[var(--dim)]">
-                    {{ boxesDemo.doneCount.value }} de {{ boxes.length }} caixinhas
-                  </p>
-                </div>
-                <div class="mt-2.5">
-                  <ProgressBar
-                    :saved-cents="boxesDemo.saved.value"
-                    :total-cents="boxesTotal"
-                    :done-count="boxesDemo.doneCount.value"
-                    :deposits-count="boxes.length"
-                  />
-                </div>
-                <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                  <BoxItem
-                    v-for="box in boxes"
-                    :key="box.id"
-                    :deposit="box"
-                    :selected="boxesDemo.selected.value.includes(box.id)"
-                    :just-done="false"
-                    data-widget-item
-                    @toggle-select="boxesDemo.toggle(box)"
-                  />
-                </div>
-                <div
-                  v-if="boxesDemo.selected.value.length > 0"
-                  data-widget-bar
-                  class="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-md"
-                >
-                  <p class="tnum min-w-0 flex-1 basis-full text-sm sm:basis-auto">
-                    <strong>{{ boxesDemo.selected.value.length }}</strong>
-                    {{ boxesDemo.selected.value.length === 1 ? 'caixinha' : 'caixinhas' }} ·
-                    <strong>{{ formatCents(boxesDemo.total.value) }}</strong>
-                  </p>
-                  <button type="button" class="btn-ghost-outline min-h-11 flex-1 px-3 sm:flex-none" @click="boxesDemo.clear()">
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    class="min-h-11 flex-1 rounded-[var(--radius)] px-4 text-sm font-semibold text-white sm:flex-none"
-                    :style="{ background: boxesDemo.kind.value === 'withdraw' ? 'var(--expense)' : 'var(--accent)' }"
-                    @click="boxesDemo.apply()"
-                  >
-                    {{ boxesDemo.kind.value === 'withdraw' ? 'Sacar' : 'Depositar' }}
-                  </button>
-                </div>
-                <p v-else class="mt-3 flex items-center gap-1.5 text-[13px] text-[var(--dim)]" role="status">
-                  <MousePointerClick :size="15" aria-hidden="true" />
-                  {{ boxesDemo.message.value || 'Toque nas notas para selecionar várias e depositar de uma vez.' }}
-                </p>
-              </div>
-              <ul class="mt-3 grid gap-1.5 text-[13px] text-[var(--dim)] sm:grid-cols-2">
-                <li class="flex items-center gap-1.5">
-                  <Check :size="15" class="shrink-0 text-[var(--income)]" aria-hidden="true" />
-                  Depositar e sacar em lote, com total na hora
-                </li>
-                <li class="flex items-center gap-1.5">
-                  <Check :size="15" class="shrink-0 text-[var(--income)]" aria-hidden="true" />
-                  Ocultar as depositadas para focar no que falta
-                </li>
-              </ul>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Medalhas + notificações/celular -->
-      <section class="border-y border-[var(--border)]" style="background: var(--bg)">
-        <div class="mx-auto grid w-full max-w-6xl items-start gap-5 px-4 py-10 md:px-6 lg:grid-cols-2 lg:py-14">
-          <article id="medalhas" class="scroll-mt-24 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
-            <div class="flex items-start gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style="background: var(--warn-soft); color: var(--warn)" aria-hidden="true">
-                <Medal :size="20" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <h2 class="font-display text-base font-bold">42 medalhas secretas</h2>
-                <p class="text-[13px] leading-snug text-[var(--dim)]">
-                  Você não sabe o que cada uma pede até conquistar. Sacar pode fechar uma medalha
-                  de novo — a reserva é que manda.
-                </p>
-              </div>
-              <span class="badge badge-muted shrink-0">Exemplo</span>
-            </div>
-            <div class="px-4 py-4 sm:px-5">
-              <div class="flex items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] p-3.5" style="background: var(--bg)">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style="background: var(--warn-soft); color: var(--warn)" aria-hidden="true">
-                  <Medal :size="20" />
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block text-sm font-semibold">9 de 42 medalhas conquistadas</span>
-                  <span class="block text-xs text-[var(--dim)]">Sequência atual de 5 semanas guardando</span>
-                </span>
-                <Flame :size="18" class="shrink-0" style="color: var(--expense)" aria-hidden="true" />
-              </div>
-              <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <li
-                  v-for="medal in earnedMedals"
-                  :key="medal.name"
-                  class="rounded-[var(--radius)] border border-[var(--border)] p-3 text-center"
-                >
-                  <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full" style="background: var(--warn-soft); color: var(--warn)" aria-hidden="true">
-                    <MedalIcon :name="medal.icon" :size="22" />
+                  <span class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-semibold text-[var(--dim)]">Sem. {{ week.position }}</span>
+                    <Check
+                      v-if="week.completedAt !== null && !weeksDemo.selected.value.includes(week.id)"
+                      :size="14"
+                      class="text-[var(--income)]"
+                      aria-hidden="true"
+                    />
+                    <X
+                      v-else-if="week.completedAt !== null"
+                      :size="14"
+                      class="text-[var(--expense)]"
+                      aria-hidden="true"
+                    />
                   </span>
-                  <span class="mt-2 block text-xs leading-snug font-semibold">{{ medal.name }}</span>
-                  <span class="mt-0.5 block text-[11px] font-medium text-[var(--income)]">Conquistada</span>
-                </li>
-                <li
-                  v-for="icon in lockedMedals"
-                  :key="icon"
-                  class="rounded-[var(--radius)] border border-dashed border-[var(--border)] p-3 text-center"
+                  <span class="tnum block text-sm font-bold">{{ formatCents(week.amountCents) }}</span>
+                  <NoteGroup :cents="week.amountCents" static />
+                </button>
+              </div>
+              <div
+                v-if="weeksDemo.selected.value.length > 0"
+                data-widget-bar
+                class="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-md"
+              >
+                <p class="tnum min-w-0 flex-1 basis-full text-sm sm:basis-auto">
+                  <strong>{{ weeksDemo.selected.value.length }}</strong>
+                  {{ weeksDemo.selected.value.length === 1 ? 'semana' : 'semanas' }} ·
+                  <strong>{{ formatCents(weeksDemo.total.value) }}</strong>
+                </p>
+                <button type="button" class="btn-ghost-outline min-h-11 flex-1 px-3 sm:flex-none" @click="weeksDemo.clear()">
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="min-h-11 flex-1 rounded-[var(--radius)] px-4 text-sm font-semibold text-white sm:flex-none"
+                  :style="{ background: weeksDemo.kind.value === 'withdraw' ? 'var(--expense)' : 'var(--accent)' }"
+                  @click="weeksDemo.apply()"
                 >
-                  <span class="relative mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface-2)] text-slate-400" aria-hidden="true">
-                    <MedalIcon :name="icon" :size="22" />
-                    <Lock :size="12" class="absolute -right-0.5 -bottom-0.5 rounded-full bg-[var(--surface)] p-px text-slate-400" />
-                  </span>
-                  <span class="mt-2 block text-xs leading-snug font-semibold text-[var(--dim)]">Medalha secreta</span>
-                  <span class="mt-0.5 block text-[11px] text-[var(--dim)]">Ainda não conquistada</span>
-                </li>
-              </ul>
-              <p class="mt-3 text-[13px] text-[var(--dim)]">
-                No app, medalha bloqueada mostra só o ícone cinza: o requisito fica no servidor e
-                só aparece quando você conquista.
+                  {{ weeksDemo.kind.value === 'withdraw' ? 'Sacar' : 'Depositar' }}
+                </button>
+              </div>
+              <p v-else class="mt-3 flex items-center gap-1.5 text-[13px] text-[var(--dim)]" role="status">
+                <MousePointerClick :size="15" aria-hidden="true" />
+                {{ weeksDemo.message.value || 'Toque numa semana para selecionar. Toque numa depositada para sacar.' }}
               </p>
             </div>
           </article>
-
-          <article id="celular" class="scroll-mt-24 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
-            <div class="flex items-start gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style="background: var(--accent-soft); color: var(--accent)" aria-hidden="true">
-                <Smartphone :size="20" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <h2 class="font-display text-base font-bold">Lembretes e app no celular</h2>
-                <p class="text-[13px] leading-snug text-[var(--dim)]">
-                  Instale na tela de início e receba aviso no dia do depósito e quando uma medalha
-                  abrir. Sem instalar, a central de notificações guarda tudo.
-                </p>
-              </div>
-              <span class="badge badge-muted shrink-0">Exemplo</span>
-            </div>
-            <div class="px-4 py-4 sm:px-5">
-              <div class="flex items-center justify-between gap-3">
-                <p class="flex items-center gap-2 text-sm font-semibold">
-                  <BellRing :size="17" class="text-[var(--accent)]" aria-hidden="true" />
-                  Notificações
-                </p>
-                <span class="badge badge-muted">2 não lidas</span>
-              </div>
-              <ul class="mt-3 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)]">
-                <li v-for="item in notifications" :key="item.title" class="flex gap-3 p-3.5">
-                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style="background: var(--accent-soft); color: var(--accent)" aria-hidden="true">
-                    <component :is="item.icon" :size="18" />
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="flex items-baseline justify-between gap-3">
-                      <span class="text-sm font-semibold">{{ item.title }}</span>
-                      <span class="shrink-0 text-[11px] text-[var(--dim)]">{{ item.when }}</span>
-                    </span>
-                    <span class="mt-0.5 block text-[13px] leading-snug text-[var(--dim)]">{{ item.body }}</span>
-                  </span>
-                </li>
-              </ul>
-              <ol class="mt-4 grid gap-2 text-[13px] sm:grid-cols-2">
-                <li class="rounded-[var(--radius)] border border-[var(--border)] p-3" style="background: var(--bg)">
-                  <strong class="block text-sm">iPhone (Safari)</strong>
-                  <span class="text-[var(--dim)]">Compartilhar → Adicionar à Tela de Início, depois ative as notificações dentro do app.</span>
-                </li>
-                <li class="rounded-[var(--radius)] border border-[var(--border)] p-3" style="background: var(--bg)">
-                  <strong class="block text-sm">Android (Chrome)</strong>
-                  <span class="text-[var(--dim)]">Toque em Instalar quando o Tijolinho sugerir, ou no menu do navegador.</span>
-                </li>
-              </ol>
-            </div>
-          </article>
         </div>
       </section>
 
-      <!-- Como funciona -->
-      <section id="como-funciona" class="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-10 md:px-6 lg:py-14">
-        <h2 class="font-display text-2xl font-bold sm:text-3xl">Como funciona</h2>
-        <ol class="mt-6 grid gap-4 sm:grid-cols-3">
-          <li class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <span class="tnum flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white" style="background: var(--accent)">1</span>
-            <h3 class="font-display mt-3 font-bold">Crie sua conta e um desafio</h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">
-              Escolha 52 semanas ou caixinhas, o valor de partida e o dia da semana do depósito.
-              Leva menos de um minuto.
-            </p>
-          </li>
-          <li class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <span class="tnum flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white" style="background: var(--accent)">2</span>
-            <h3 class="font-display mt-3 font-bold">Guarde no seu banco</h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">
-              Transfira o valor da semana para a sua poupança, caixinha do banco ou onde você já
-              guarda. O Tijolinho não movimenta dinheiro.
-            </p>
-          </li>
-          <li class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <span class="tnum flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white" style="background: var(--accent)">3</span>
-            <h3 class="font-display mt-3 font-bold">Marque e veja crescer</h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">
-              Toque na semana ou nas caixinhas, deposite em lote e acompanhe progresso, sequência
-              e medalhas na Visão geral.
-            </p>
-          </li>
-        </ol>
-
-        <div class="mt-5 grid gap-4 rounded-2xl border border-[var(--border)] p-5 sm:grid-cols-[auto_1fr] sm:gap-5 sm:p-6" style="background: var(--bg)">
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--surface)]" style="color: var(--accent)" aria-hidden="true">
-            <ShieldCheck :size="22" />
-          </span>
-          <div class="min-w-0">
-            <h2 class="font-display text-lg font-bold">Sem letra miúda</h2>
-            <ul class="mt-2 grid gap-x-8 gap-y-2 text-sm leading-relaxed text-[var(--dim)] md:grid-cols-2">
-              <li><strong class="text-[var(--text)]">Não é banco</strong> e não guarda o seu dinheiro: ele fica na sua conta, rendendo onde você já guarda.</li>
-              <li><strong class="text-[var(--text)]">Sem cartão</strong> para criar conta e sem cobrança nesta fase.</li>
-              <li><strong class="text-[var(--text)]">Seus dados são seus:</strong> exporte tudo em JSON e exclua a conta quando quiser, em Ajustes.</li>
-              <li><strong class="text-[var(--text)]">Só o necessário:</strong> nome, e-mail e os depósitos que você marca. Nada de extrato bancário.</li>
-            </ul>
-            <p class="mt-3 text-sm text-[var(--dim)]">
-              Leia os
-              <RouterLink to="/termos" class="font-semibold text-[var(--accent)]">Termos de Uso</RouterLink>
-              e a
-              <RouterLink to="/privacidade" class="font-semibold text-[var(--accent)]">Política de Privacidade</RouterLink>.
+      <!-- Caixinhas -->
+      <section v-reveal class="border-y border-[var(--border)]" style="background: var(--bg)">
+        <div class="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-14 md:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-14 lg:py-20">
+          <article class="order-2 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-xl shadow-slate-900/8 lg:order-1">
+            <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
+              <p class="min-w-0 flex-1 text-sm font-bold">Caixinhas da viagem</p>
+              <p class="tnum shrink-0 text-xs text-[var(--dim)]">
+                {{ boxesDemo.doneCount.value }} de {{ boxes.length }} caixinhas
+              </p>
+              <span class="badge badge-muted shrink-0">Exemplo</span>
+            </div>
+            <div class="px-4 py-4 sm:px-5" style="background: var(--bg)">
+              <ProgressBar
+                :saved-cents="boxesDemo.saved.value"
+                :total-cents="boxesTotal"
+                :done-count="boxesDemo.doneCount.value"
+                :deposits-count="boxes.length"
+              />
+              <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                <BoxItem
+                  v-for="box in boxes"
+                  :key="box.id"
+                  :deposit="box"
+                  :selected="boxesDemo.selected.value.includes(box.id)"
+                  :just-done="false"
+                  data-widget-item
+                  @toggle-select="boxesDemo.toggle(box)"
+                />
+              </div>
+              <div
+                v-if="boxesDemo.selected.value.length > 0"
+                data-widget-bar
+                class="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-md"
+              >
+                <p class="tnum min-w-0 flex-1 basis-full text-sm sm:basis-auto">
+                  <strong>{{ boxesDemo.selected.value.length }}</strong>
+                  {{ boxesDemo.selected.value.length === 1 ? 'caixinha' : 'caixinhas' }} ·
+                  <strong>{{ formatCents(boxesDemo.total.value) }}</strong>
+                </p>
+                <button type="button" class="btn-ghost-outline min-h-11 flex-1 px-3 sm:flex-none" @click="boxesDemo.clear()">
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="min-h-11 flex-1 rounded-[var(--radius)] px-4 text-sm font-semibold text-white sm:flex-none"
+                  :style="{ background: boxesDemo.kind.value === 'withdraw' ? 'var(--expense)' : 'var(--accent)' }"
+                  @click="boxesDemo.apply()"
+                >
+                  {{ boxesDemo.kind.value === 'withdraw' ? 'Sacar' : 'Depositar' }}
+                </button>
+              </div>
+              <p v-else class="mt-3 flex items-center gap-1.5 text-[13px] text-[var(--dim)]" role="status">
+                <MousePointerClick :size="15" aria-hidden="true" />
+                {{ boxesDemo.message.value || 'Toque nas notas para selecionar várias e depositar de uma vez.' }}
+              </p>
+            </div>
+          </article>
+          <div class="order-1 min-w-0 lg:order-2">
+            <p class="text-xs font-bold tracking-[0.14em] text-[var(--brand)]">CAIXINHAS</p>
+            <h2 class="font-display mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-5xl">
+              Notas de verdade.<br />Uma caixinha por vez.
+            </h2>
+            <p class="mt-3 max-w-md text-lg leading-relaxed text-[var(--dim)]">
+              Cédulas de R$ 2 a R$ 200 na ordem que você quiser. Guardou, a nota fica opaca com o
+              check verde.
             </p>
           </div>
+        </div>
+      </section>
+
+      <!-- Medalhas -->
+      <section id="medalhas" v-reveal class="hero-bg relative overflow-hidden text-white">
+        <div class="relative mx-auto w-full max-w-6xl px-4 py-14 md:px-6 lg:py-20">
+          <div class="max-w-2xl">
+            <p class="text-xs font-bold tracking-[0.14em] text-orange-300">MEDALHAS SECRETAS</p>
+            <h2 class="font-display mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-5xl">
+              42 medalhas.<br />Nenhuma revelada.
+            </h2>
+            <p class="mt-3 text-lg leading-relaxed text-blue-100">
+              Você só descobre o que cada uma pede quando conquista. Sacar pode fechar uma de
+              novo — a reserva é que manda.
+            </p>
+          </div>
+          <ul class="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <li
+              v-for="medal in earnedMedals"
+              :key="medal.name"
+              class="rounded-3xl border border-white/15 bg-white/8 p-5 text-center backdrop-blur transition hover:-translate-y-1 hover:bg-white/12"
+            >
+              <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full" style="background: var(--warn-soft); color: var(--warn)" aria-hidden="true">
+                <MedalIcon :name="medal.icon" :size="28" />
+              </span>
+              <span class="mt-3 block text-sm leading-snug font-bold">{{ medal.name }}</span>
+              <span class="mt-1 block text-xs font-semibold text-emerald-300">Conquistada</span>
+            </li>
+            <li
+              v-for="icon in lockedMedals"
+              :key="icon"
+              class="rounded-3xl border border-dashed border-white/20 bg-white/4 p-5 text-center transition hover:-translate-y-1"
+            >
+              <span class="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-blue-200/70" aria-hidden="true">
+                <MedalIcon :name="icon" :size="28" />
+                <Lock :size="14" class="absolute -right-0.5 -bottom-0.5 rounded-full bg-[#12306e] p-0.5 text-blue-100" />
+              </span>
+              <span class="mt-3 block text-sm leading-snug font-bold text-blue-100">Medalha secreta</span>
+              <span class="mt-1 block text-xs text-blue-200/80">Ainda não conquistada</span>
+            </li>
+          </ul>
+          <p class="mt-5 text-xs text-blue-200/80">Exemplo — no app, o requisito fica no servidor.</p>
         </div>
       </section>
 
       <!-- CTA final -->
-      <section class="border-t border-[var(--border)]" style="background: var(--accent-soft)">
-        <div class="mx-auto flex w-full max-w-6xl flex-col items-start gap-5 px-4 py-10 md:px-6 lg:flex-row lg:items-center lg:justify-between lg:py-12">
-          <div class="min-w-0">
-            <h2 class="font-display text-2xl font-bold sm:text-3xl">Comece com o primeiro tijolinho</h2>
-            <p class="mt-1.5 max-w-xl leading-relaxed text-[var(--dim)]">
-              Crie a conta, monte o desafio do seu jeito e guarde o primeiro valor ainda hoje.
-            </p>
-          </div>
-          <div class="flex w-full gap-2.5 [&>*]:flex-1 sm:w-auto sm:[&>*]:flex-none">
-            <RouterLink to="/cadastro" class="btn-primary-cfp min-h-12 px-5 text-base whitespace-nowrap no-underline">
-              Criar conta grátis
-              <ArrowRight :size="18" class="ml-2 shrink-0" aria-hidden="true" />
-            </RouterLink>
-            <RouterLink to="/login" class="btn-ghost-outline min-h-12 bg-[var(--surface)] px-5 text-base whitespace-nowrap no-underline">
-              Entrar
-            </RouterLink>
-          </div>
+      <section v-reveal class="mx-auto w-full max-w-6xl px-4 py-14 text-center md:px-6 lg:py-20">
+        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl" style="background: var(--brand-soft)" aria-hidden="true">
+          <BrickWall :size="30" class="text-[var(--brand)]" />
+        </span>
+        <h2 class="font-display mx-auto mt-5 max-w-2xl text-3xl leading-tight font-bold tracking-tight sm:text-5xl">
+          Coloque o primeiro tijolinho hoje.
+        </h2>
+        <p class="mx-auto mt-3 max-w-xl text-lg leading-relaxed text-[var(--dim)]">
+          Crie a conta, monte o desafio do seu jeito e guarde o primeiro valor ainda hoje.
+        </p>
+        <div class="mx-auto mt-7 flex max-w-md gap-2.5 [&>*]:flex-1 sm:[&>*]:flex-none sm:justify-center">
+          <RouterLink
+            to="/cadastro"
+            class="btn-primary-cfp min-h-14 rounded-xl px-6 text-base font-bold whitespace-nowrap no-underline shadow-xl shadow-blue-600/25 transition hover:-translate-y-0.5"
+          >
+            Começar agora
+            <ArrowRight :size="19" class="ml-2 shrink-0" aria-hidden="true" />
+          </RouterLink>
+          <RouterLink to="/login" class="btn-ghost-outline min-h-14 rounded-xl px-6 text-base whitespace-nowrap no-underline">
+            Entrar
+          </RouterLink>
         </div>
+        <p class="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-[var(--dim)]">
+          O Tijolinho não é banco e não guarda o seu dinheiro — ele fica na sua conta, onde você
+          já guarda. Leia os
+          <RouterLink to="/termos" class="font-semibold text-[var(--accent)]">Termos</RouterLink>
+          e a
+          <RouterLink to="/privacidade" class="font-semibold text-[var(--accent)]">Privacidade</RouterLink>.
+        </p>
       </section>
     </main>
 
     <footer class="border-t border-[var(--border)]">
-      <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-[var(--dim)] md:flex-row md:items-center md:justify-between md:px-6">
+      <div class="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-[var(--dim)] md:flex-row md:items-center md:justify-between md:px-6">
         <p class="flex items-center gap-2 font-semibold text-[var(--text)]">
           <BrickWall :size="18" class="text-[var(--brand)]" aria-hidden="true" />
           Tijolinho
-          <span class="font-normal text-[var(--dim)]">— construa sua reserva um depósito por vez.</span>
+          <span class="font-normal text-[var(--dim)]">— um depósito por vez.</span>
         </p>
-        <nav class="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Rodapé">
+        <nav class="flex flex-wrap items-center gap-x-4" aria-label="Rodapé">
           <RouterLink to="/termos" class="inline-flex min-h-11 items-center text-[var(--dim)] no-underline hover:text-[var(--text)]">Termos</RouterLink>
           <RouterLink to="/privacidade" class="inline-flex min-h-11 items-center text-[var(--dim)] no-underline hover:text-[var(--text)]">Privacidade</RouterLink>
           <RouterLink to="/login" class="inline-flex min-h-11 items-center text-[var(--dim)] no-underline hover:text-[var(--text)]">Entrar</RouterLink>
@@ -703,3 +603,65 @@ const notifications = [
     <InstallInvite public />
   </div>
 </template>
+
+<style scoped>
+/* Azul profundo com padrão de tijolinhos discreto em CSS puro e
+   brilho terracota da marca — presença sem virar enfeite. */
+.hero-bg {
+  background:
+    radial-gradient(42rem 26rem at 88% -10%, rgb(194 65 12 / 0.32), transparent 62%),
+    radial-gradient(50rem 32rem at -12% 108%, rgb(56 189 248 / 0.28), transparent 60%),
+    linear-gradient(155deg, #081737 0%, #0d2a66 46%, #1d4ed8 100%);
+}
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size:
+    64px 30px,
+    64px 30px,
+    64px 60px;
+  background-position:
+    0 0,
+    0 0,
+    32px 30px;
+  mask-image: linear-gradient(180deg, black 55%, transparent 96%);
+}
+.hero-card {
+  transition: transform 0.35s ease;
+}
+@media (min-width: 1024px) {
+  .hero-card {
+    transform: rotate(1.2deg);
+  }
+  .hero-card:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+.reveal.revealed {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .hero-card {
+    transform: none;
+  }
+}
+</style>

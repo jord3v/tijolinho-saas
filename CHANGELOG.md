@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+- Landing mais impactante e com menos informação (21/12/2026, pedido
+  do Jorge): hero azul profundo com padrão de tijolinhos discreto,
+  headline grande ("Sua reserva de 2027 começa com um tijolinho"),
+  CTA "Começar agora" e prévia grande da Visão geral com total
+  contando, gráfico estilo GitHub e chips de medalha/sequência;
+  faixa com 52 semanas, R$ 6.890 e 42 medalhas. Cortadas as seções
+  de notificações/instalação, como funciona em passos e o bloco de
+  transparência longo — ficaram três seções com um widget grande
+  cada (52 semanas e Caixinhas interativos, medalhas secretas) e
+  CTA final com a transparência em uma linha. Entrada suave das
+  seções ao rolar, respeitando prefers-reduced-motion.
+
 - Gráfico de atividade estilo GitHub na Visão geral e correção do
   app instalado (21/12/2026): grade de dias dos depósitos concluídos
   dos últimos 12 meses (agregado por dia na API, só do próprio
